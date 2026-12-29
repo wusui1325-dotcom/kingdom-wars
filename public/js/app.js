@@ -15,16 +15,17 @@ import {
   getBuildingUpgradeCost,
   getBuildingUpgradeTime,
   getDefaultAllyLimit,
-} from './config.js?v=20261229-2';
+} from './config.js?v=20261229-3';
 import {
   createMatchState,
   tickMatch,
   applyAction,
   buildPlayerView,
   canAttackPlayer,
-} from './gameCore.js?v=20261229-2';
-import { audio } from './audio.js?v=20261229-2';
-import { WorldMapRenderer } from './worldMap.js?v=20261229-2';
+} from './gameCore.js?v=20261229-3';
+import { audio } from './audio.js?v=20261229-3';
+import { WorldMapRenderer } from './worldMap.js?v=20261229-3';
+import { renderFullScreenBuildingHall } from './buildingHalls.js?v=20261229-3';
 
 // ==================== STATE & STORAGE ====================
 function getOrCreatePlayerId() {
@@ -930,6 +931,7 @@ function setGameView(view) {
   client.activeView = view;
   $('view-castle').classList.toggle('active', view === 'castle');
   $('view-world').classList.toggle('active', view === 'world');
+  closeBuildingHall();
   closeInspector();
 
   const lbl = $('view-switch-label');
@@ -963,7 +965,7 @@ function buildCastleBoardDom() {
   for (const s of CASTLE_SLOTS) {
     const b = BUILDINGS[s.type];
     const btn = document.createElement('button');
-    btn.className = 'bldg-slot';
+    btn.className = `bldg-slot${s.builtInArt ? ' builtin-art' : ''}`;
     btn.dataset.slotId = s.slotId;
     btn.style.left = `${s.x}%`;
     btn.style.top = `${s.y}%`;
@@ -981,7 +983,7 @@ function buildCastleBoardDom() {
     `;
     btn.addEventListener('click', () => {
       audio.play('ui_click');
-      openBuildingInspector(s.slotId);
+      openBuildingHall(s.slotId);
     });
     board.appendChild(btn);
   }
@@ -989,18 +991,18 @@ function buildCastleBoardDom() {
   // Right-side quick jump shortcuts
   const nav = $('castle-quick-nav');
   const shortcuts = [
-    { slotId: 0, label: '主堡總覽' },
-    { slotId: 2, label: '兵營募兵' },
-    { slotId: 4, label: '戰爭學院' },
-    { slotId: 5, label: '醫療帳篷' },
-    { slotId: 1, label: '城牆修繕' },
-    { slotId: 3, label: '瞭望預警' },
+    { slotId: 0, label: '皇家王座大殿' },
+    { slotId: 2, label: '皇家校場兵營' },
+    { slotId: 4, label: '皇家戰爭學院' },
+    { slotId: 5, label: '戰地皇家醫館' },
+    { slotId: 1, label: '城防司令部' },
+    { slotId: 3, label: '北境烽火台' },
   ];
   nav.innerHTML = shortcuts.map((x) => `<button class="quick-nav-btn" data-qslot="${x.slotId}">${x.label}</button>`).join('');
   nav.querySelectorAll('[data-qslot]').forEach((el) => {
     el.addEventListener('click', () => {
       audio.play('ui_click');
-      openBuildingInspector(Number(el.dataset.qslot));
+      openBuildingHall(Number(el.dataset.qslot));
     });
   });
 }
@@ -1121,14 +1123,20 @@ function onMatchStateUpdated() {
   client.worldMap?.updateState(st, client.playerId);
   renderMarchesStrip(st);
 
-  // 5. Refresh Open Inspector Live (preserving scroll position and skipping during active tap/press)
+  // 5. Refresh Open Full-Screen Building Hall OR World Tile Inspector Live
+  const hallEl = $('building-hall-overlay');
+  if (!hallEl.classList.contains('hidden') && client.selectedSlotId !== null && !client.drawerPointerDown) {
+    const hallScrollEl = $('hall-content');
+    const prevHallScroll = hallScrollEl ? hallScrollEl.scrollTop : 0;
+    refreshBuildingHall(client.selectedSlotId);
+    if (hallScrollEl) hallScrollEl.scrollTop = prevHallScroll;
+  }
+
   const drawerEl = $('inspector-drawer');
   if (!drawerEl.classList.contains('hidden') && !client.drawerPointerDown) {
     const bodyEl = $('inspector-body');
     const prevScroll = bodyEl ? bodyEl.scrollTop : 0;
-    if (client.activeView === 'castle' && client.selectedSlotId !== null) {
-      renderBuildingInspectorContent(client.selectedSlotId);
-    } else if (client.activeView === 'world' && client.selectedTile) {
+    if (client.activeView === 'world' && client.selectedTile) {
       renderWorldTileInspector(client.selectedTile.x, client.selectedTile.y);
     }
     if (bodyEl) bodyEl.scrollTop = prevScroll;
@@ -1137,6 +1145,7 @@ function onMatchStateUpdated() {
   // 6. Match Finished Settlement Modal
   if (st.status === 'finished' && st.winner && !client.shownEndgame) {
     client.shownEndgame = true;
+    closeBuildingHall();
     openEndgameModal(st.winner);
   }
 }
@@ -1150,7 +1159,7 @@ function updateCastleSlotsDom(st) {
     el.classList.toggle('empty-plot', slot.level === 0);
     el.classList.toggle('selected', client.selectedSlotId === slot.slotId);
     const lvEl = el.querySelector('[data-lv]');
-    lvEl.textContent = slot.level === 0 ? '空地' : `Lv.${slot.level}`;
+    lvEl.textContent = slot.level === 0 ? '+ 興建' : `Lv.${slot.level}`;
 
     const q = me.buildQueue.find((b) => b.slotId === slot.slotId);
     const bar = el.querySelector('[data-bar]');
@@ -1213,18 +1222,54 @@ function renderMarchesStrip(st) {
   });
 }
 
-// ==================== INSPECTOR DRAWER (CASTLE BUILDINGS) ====================
+// ==================== FULL-SCREEN BUILDING HALLS & WORLD INSPECTOR ====================
 function closeInspector() {
   $('inspector-drawer').classList.add('hidden');
-  client.selectedSlotId = null;
   client.selectedTile = null;
+}
+
+function closeBuildingHall() {
+  $('building-hall-overlay').classList.add('hidden');
+  client.selectedSlotId = null;
   document.querySelectorAll('.bldg-slot.selected').forEach((el) => el.classList.remove('selected'));
 }
+
+function openBuildingHall(slotId) {
+  closeInspector();
+  client.selectedSlotId = slotId;
+  $('building-hall-overlay').classList.remove('hidden');
+  refreshBuildingHall(slotId);
+  const hallScrollEl = $('hall-content');
+  if (hallScrollEl) hallScrollEl.scrollTop = 0;
+  if (client.matchView) updateCastleSlotsDom(client.matchView);
+}
+
+function refreshBuildingHall(slotId) {
+  if (!client.matchView) return;
+  renderFullScreenBuildingHall(client.matchView, slotId, {
+    dispatch: (act) => dispatchGameAction(act),
+    closeHall: () => closeBuildingHall(),
+    setView: (v) => setGameView(v),
+    openDiplomacy: (tab) => openDiplomacyModal(tab),
+    switchSlot: (newSlotId) => {
+      audio.play('ui_click');
+      openBuildingHall(newSlotId);
+    },
+  });
+}
+
 $('btn-close-inspector').addEventListener('click', () => {
   audio.play('ui_click');
   closeInspector();
 });
+$('btn-hall-back').addEventListener('click', () => {
+  audio.play('ui_click');
+  closeBuildingHall();
+});
 $('inspector-drawer').addEventListener('pointerdown', () => {
+  client.drawerPointerDown = true;
+});
+$('building-hall-overlay').addEventListener('pointerdown', () => {
   client.drawerPointerDown = true;
 });
 window.addEventListener('pointerup', () => {
@@ -1233,230 +1278,12 @@ window.addEventListener('pointerup', () => {
 window.addEventListener('pointercancel', () => {
   client.drawerPointerDown = false;
 });
-
-function openBuildingInspector(slotId) {
-  client.selectedSlotId = slotId;
-  client.selectedTile = null;
-  $('inspector-drawer').classList.remove('hidden');
-  renderBuildingInspectorContent(slotId);
-  if (client.matchView) updateCastleSlotsDom(client.matchView);
-}
-
-function renderBuildingInspectorContent(slotId) {
-  const st = client.matchView;
-  if (!st || !st.me) return;
-  const me = st.me;
-  const rates = me.rates;
-  const slot = me.slots.find((s) => s.slotId === slotId);
-  if (!slot) return;
-  const b = BUILDINGS[slot.type];
-  const buildingQ = me.buildQueue.find((q) => q.slotId === slotId);
-
-  $('inspector-title').textContent = `${slot.label}（${b.name}）`;
-  $('inspector-subtitle').textContent = slot.level === 0 ? '尚未興建' : `目前等級 Lv.${slot.level} / ${MAX_BUILDING_LEVEL}`;
-
-  const nextLv = slot.level + 1;
-  const isMax = slot.level >= MAX_BUILDING_LEVEL;
-  const cost = isMax ? 0 : getBuildingUpgradeCost(slot.type, nextLv);
-  const dur = isMax ? 0 : getBuildingUpgradeTime(slot.type, nextLv, st.settings.speedMult);
-  const needKeep = slot.type !== 'keep' && nextLv > rates.keepLv;
-
-  let upgradeBlock = '';
-  if (buildingQ) {
-    const left = Math.max(1, Math.ceil(buildingQ.endsAt - st.elapsedSec));
-    upgradeBlock = `<button class="action-btn action-btn-muted" style="width:100%;" disabled>施工中・升至 Lv.${buildingQ.targetLevel}（剩 ${left}s）</button>`;
-  } else if (isMax) {
-    upgradeBlock = `<div class="stat-mini" style="text-align:center;"><strong>已達最高等級 Lv.${MAX_BUILDING_LEVEL}</strong></div>`;
-  } else {
-    const canAfford = me.gold >= cost && !needKeep && me.buildQueue.length < 2;
-    const reason = needKeep ? `需先將主堡升至 Lv.${nextLv}` : me.buildQueue.length >= 2 ? '施工佇列已滿（上限2）' : '';
-    upgradeBlock = `
-      <button id="btn-do-upgrade" class="action-btn action-btn-gold" style="width:100%;" ${canAfford ? '' : 'disabled'}>
-        ${slot.level === 0 ? '興建' : `升級至 Lv.${nextLv}`} ・ ${cost} 金幣（${dur}s）
-      </button>
-      ${reason ? `<div style="font-size:12px;color:var(--crimson);text-align:center;font-weight:700;">${reason}</div>` : ''}
-    `;
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('building-hall-overlay').classList.contains('hidden')) {
+    audio.play('ui_click');
+    closeBuildingHall();
   }
-
-  let specialHtml = '';
-  if (slot.type === 'keep') {
-    specialHtml = `
-      <div class="stat-grid-2">
-        <div class="stat-mini"><span>主城核心耐久</span><strong>${me.castleHp} / ${me.castleMaxHp}</strong></div>
-        <div class="stat-mini"><span>同時出征佇列</span><strong>${rates.marchSlots} 隊</strong></div>
-        <div class="stat-mini"><span>主城基礎稅收</span><strong>+${b.goldPerSec[slot.level]}/s</strong></div>
-        <div class="stat-mini"><span>世界地圖座標</span><strong>(${me.x}, ${me.y})</strong></div>
-      </div>
-      <div class="section-divider">駐守軍力總覽</div>
-      <div class="stat-grid-2">
-        ${TROOP_IDS.map((tr) => `<div class="stat-mini"><span>${TROOPS[tr].name}</span><strong>${me.troops[tr] || 0}</strong></div>`).join('')}
-      </div>
-    `;
-  } else if (slot.type === 'market') {
-    specialHtml = `
-      <div class="stat-grid-2">
-        <div class="stat-mini"><span>本市集產金</span><strong>+${b.goldPerSec[slot.level]}/s</strong></div>
-        <div class="stat-mini"><span>緊急糧市匯率</span><strong>${rates.grainExchangeCost} 金 → 200 糧</strong></div>
-      </div>
-      <button id="btn-market-buy-food" class="action-btn action-btn-emerald" style="width:100%;" ${me.gold >= rates.grainExchangeCost ? '' : 'disabled'}>
-        市集急購 200 糧食（耗 ${rates.grainExchangeCost} 金幣）
-      </button>
-    `;
-  } else if (slot.type === 'farm') {
-    specialHtml = `
-      <div class="stat-grid-2">
-        <div class="stat-mini"><span>本農田產糧</span><strong>+${b.foodPerSec[slot.level]}/s</strong></div>
-        <div class="stat-mini"><span>糧倉容量加成</span><strong>+${b.foodCap[slot.level]}</strong></div>
-        <div class="stat-mini"><span>全軍糧草消耗</span><strong>-${rates.upkeep.toFixed(1)}/s</strong></div>
-        <div class="stat-mini"><span>淨糧食盈虧</span><strong style="color:${rates.netFood >= 0 ? 'var(--emerald)' : 'var(--crimson)'}">${rates.netFood >= 0 ? '+' : ''}${rates.netFood.toFixed(1)}/s</strong></div>
-      </div>
-    `;
-  } else if (slot.type === 'barracks') {
-    const tierLabel = b.tierLabel[rates.barracksLv] || '未建';
-    specialHtml = `
-      <div class="stat-grid-2">
-        <div class="stat-mini"><span>目前兵階</span><strong>${tierLabel}</strong></div>
-        <div class="stat-mini"><span>訓練佇列</span><strong>${me.trainQueue.length} / 4</strong></div>
-      </div>
-      <div class="section-divider">徵召軍隊（步克弓・弓克騎・騎克步）</div>
-      ${TROOP_IDS.map((tid) => {
-        const tr = TROOPS[tid];
-        const locked = tid === 'siege' && rates.barracksLv < 2;
-        return `
-          <div class="troop-row">
-            <img src="${tr.icon}" alt="${tr.name}" />
-            <div class="troop-meta">
-              <strong>${tr.name}（現有 ${me.troops[tid] || 0}）</strong>
-              <small>${tr.costGold} 金/人 ・ 耗糧 ${tr.upkeepFood}/s ・ ${tr.roleDesc}</small>
-              <div class="troop-btns">
-                ${
-                  locked
-                    ? `<span style="font-size:11px;color:var(--crimson);font-weight:700;">需兵營 Lv.2 解鎖</span>`
-                    : [1, 5, 10, 25]
-                        .map(
-                          (cnt) =>
-                            `<button class="mini-train-btn" data-train="${tid}" data-cnt="${cnt}" ${me.gold < tr.costGold * cnt ? 'disabled' : ''}>+${cnt}</button>`
-                        )
-                        .join('')
-                }
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('')}
-    `;
-  } else if (slot.type === 'wall') {
-    const missing = Math.max(0, Math.round(rates.wallMaxHp - me.wallHp));
-    const repCost = Math.max(15, Math.ceil(missing * 0.16));
-    specialHtml = `
-      <div class="stat-grid-2">
-        <div class="stat-mini"><span>城牆耐久</span><strong>${me.wallHp} / ${rates.wallMaxHp}</strong></div>
-        <div class="stat-mini"><span>守軍防禦加成</span><strong>+${Math.round((b.defenseBonus[slot.level] || 0) * 100)}%</strong></div>
-      </div>
-      <button id="btn-repair-wall" class="action-btn action-btn-emerald" style="width:100%;" ${missing > 0 && me.gold >= repCost ? '' : 'disabled'}>
-        ${missing > 0 ? `修繕城牆（耗 ${repCost} 金幣）` : '城牆完好無損'}
-      </button>
-    `;
-  } else if (slot.type === 'hospital') {
-    const wTot = TROOP_IDS.reduce((acc, tr) => acc + (me.wounded[tr] || 0), 0);
-    const healCost = TROOP_IDS.reduce((acc, tr) => acc + Math.ceil((me.wounded[tr] || 0) * TROOPS[tr].costGold * 0.35), 0);
-    specialHtml = `
-      <div class="stat-grid-2">
-        <div class="stat-mini"><span>目前傷兵 / 容量</span><strong>${wTot} / ${rates.hospCap}</strong></div>
-        <div class="stat-mini"><span>戰損救治轉化率</span><strong>${Math.round(rates.hospSaveRate * 100)}%</strong></div>
-      </div>
-      <button id="btn-heal-all" class="action-btn action-btn-emerald" style="width:100%;" ${wTot > 0 && me.gold >= healCost ? '' : 'disabled'}>
-        ${wTot > 0 ? `全數治癒 ${wTot} 名傷兵（耗 ${healCost} 金幣）` : '目前沒有傷兵'}
-      </button>
-    `;
-  } else if (slot.type === 'academy') {
-    specialHtml = `
-      <div class="section-divider">單局王國科技樹</div>
-      ${TECH_IDS.map((tid) => {
-        const t = TECHS[tid];
-        const lv = me.techs[tid] || 0;
-        const max = lv >= t.maxLevel;
-        const costT = max ? 0 : t.costs[lv];
-        const reqA = max ? 0 : t.reqAcademy[lv];
-        const canDo = !max && !me.researchQueue && rates.academyLv >= reqA && me.gold >= costT;
-        const active = me.researchQueue?.techId === tid;
-        return `
-          <div class="troop-row">
-            <div class="troop-meta">
-              <strong>[${t.branch}] ${t.name}（Lv.${lv}/${t.maxLevel}）</strong>
-              <small>${t.desc}</small>
-            </div>
-            ${
-              active
-                ? `<span class="badge-gold">研發中</span>`
-                : max
-                ? `<span class="badge-wood" style="color:var(--emerald);background:transparent;">滿級</span>`
-                : `<button class="mini-train-btn" data-tech="${tid}" ${canDo ? '' : 'disabled'}>${
-                    rates.academyLv < reqA ? `需學院Lv.${reqA}` : `${costT}金`
-                  }</button>`
-            }
-          </div>
-        `;
-      }).join('')}
-    `;
-  } else if (slot.type === 'watchtower') {
-    const incoming = st.marches.filter((m) => m.kind === 'attack' && m.targetType === 'castle' && m.targetId === me.id);
-    specialHtml = `
-      <div class="stat-grid-2">
-        <div class="stat-mini"><span>偵察情報層級</span><strong>${rates.scoutPower} 階</strong></div>
-        <div class="stat-mini"><span>來襲敵軍數量</span><strong>${incoming.length} 支</strong></div>
-      </div>
-      <div class="section-divider">來襲預警雷達</div>
-      ${
-        incoming.length === 0
-          ? `<p style="font-size:12px;color:var(--ink-muted);margin:0;">四境安寧，目前無敵軍朝我城進犯。</p>`
-          : incoming
-              .map((m) => {
-                const eta = Math.max(1, Math.ceil(m.arriveAt - st.elapsedSec));
-                return `<div class="report-card alert"><h4>${esc(m.ownerName)} 來襲（剩 ${eta} 秒）</h4><p>${
-                  m.troopCount ? `偵測兵力：約 ${m.troopCount} 人` : '升至瞭望塔 Lv.2 可估計敵軍兵力'
-                }</p></div>`;
-              })
-              .join('')
-      }
-    `;
-  }
-
-  $('inspector-body').innerHTML = `
-    <div class="hero-card-row">
-      <img src="${b.img}?v=${APP_VERSION}" alt="${b.name}" class="hero-thumb" />
-      <div class="hero-info">
-        <strong>${b.name} ${slot.level > 0 ? `Lv.${slot.level}` : '（未建）'}</strong>
-        <p>${b.desc}</p>
-      </div>
-    </div>
-    ${upgradeBlock}
-    ${specialHtml}
-  `;
-
-  $('btn-do-upgrade')?.addEventListener('click', () => {
-    dispatchGameAction({ type: 'build_upgrade', slotId });
-  });
-  $('btn-market-buy-food')?.addEventListener('click', () => {
-    dispatchGameAction({ type: 'buy_food' });
-  });
-  $('btn-repair-wall')?.addEventListener('click', () => {
-    dispatchGameAction({ type: 'repair_wall' });
-  });
-  $('btn-heal-all')?.addEventListener('click', () => {
-    dispatchGameAction({ type: 'heal_wounded' });
-  });
-  $('inspector-body').querySelectorAll('[data-train]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      dispatchGameAction({ type: 'train_troops', troopId: btn.dataset.train, count: Number(btn.dataset.cnt) });
-    });
-  });
-  $('inspector-body').querySelectorAll('[data-tech]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      dispatchGameAction({ type: 'start_research', techId: btn.dataset.tech });
-    });
-  });
-}
+});
 
 // ==================== WORLD MAP TILE INTERACTION ====================
 function onWorldTileSelected(tx, ty) {
@@ -2117,6 +1944,7 @@ function leaveEverythingToLobby() {
   client.roomState = null;
   client.matchView = null;
   client.sessionType = null;
+  closeBuildingHall();
   closeInspector();
   showScreen('lobby');
   refreshLobbyStats();

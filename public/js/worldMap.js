@@ -1,10 +1,11 @@
-// Kingdom Wars — High-Performance 2D Canvas World Map (32x32+ Viewport Culled)
-// Supports smooth mobile pinch-zoom, drag-pan, offscreen terrain cache, low-power mode, and live minimap.
+// Kingdom Wars — Full Hand-Painted 2D Canvas World Map (32x32+ Viewport Culled)
+// Renders genuine painted oil-texture terrain (meadows, forests, rocky hills, sparkling rivers,
+// stone wonder plaza) cached offscreen for 60fps low-CPU performance on mobile & tablets.
 
-import { generateTerrainGrid } from './gameCore.js?v=20261229-2';
-import { APP_VERSION } from './config.js?v=20261229-2';
+import { generateTerrainGrid } from './gameCore.js?v=20261229-3';
+import { APP_VERSION } from './config.js?v=20261229-3';
 
-const TILE_PX = 64; // Base tile size in world pixels
+const TILE_PX = 68; // Slightly richer world tile size for crisp painted landmarks
 
 export class WorldMapRenderer {
   constructor(canvas, minimapCanvas, onTileSelect) {
@@ -18,18 +19,21 @@ export class WorldMapRenderer {
     this.seed = null;
     this.terrainGrid = null;
     this.terrainCache = null;
+    this.terrainReady = false;
+    this.occupiedKeySet = new Set();
 
     this.camX = 16 * TILE_PX;
     this.camY = 16 * TILE_PX;
-    this.zoom = 0.85;
+    this.zoom = 0.88;
     this.minZoom = 0.36;
     this.maxZoom = 1.65;
     this.lowPower = false;
 
     this.state = null;
     this.viewerId = null;
-    this.selectedTile = null; // { x, y }
+    this.selectedTile = null;
     this.sprites = {};
+    this.terrainTex = {};
     this.lastRenderTime = 0;
     this.lastStateAt = performance.now();
 
@@ -41,20 +45,41 @@ export class WorldMapRenderer {
     this.pinchDist0 = 0;
     this.pinchZoom0 = 1;
 
-    this._loadSprites();
+    this._loadAllArt();
     this._bindEvents();
   }
 
-  _loadSprites() {
-    const names = [
+  _loadAllArt() {
+    const mapSprites = [
       'castle_t1', 'castle_t2', 'castle_t3', 'ruins',
       'wonder', 'goldmine', 'farmstead',
     ];
-    for (const nm of names) {
+    for (const nm of mapSprites) {
       const img = new Image();
       img.decoding = 'async';
       img.src = `assets/map/${nm}.webp?v=${APP_VERSION}`;
       this.sprites[nm] = img;
+    }
+
+    const terrainNames = [
+      'grass_tile', 'meadow_patch', 'forest_1', 'forest_2', 'forest_3',
+      'hill_1', 'hill_2', 'river_tex', 'wonder_plaza',
+    ];
+    let loadedCount = 0;
+    const onTexLoad = () => {
+      loadedCount += 1;
+      if (loadedCount >= terrainNames.length) {
+        this.terrainReady = true;
+        if (this.terrainGrid) this._buildTerrainCache();
+      }
+    };
+    for (const tn of terrainNames) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = onTexLoad;
+      img.onerror = onTexLoad;
+      img.src = `assets/terrain/${tn}.webp?v=${APP_VERSION}`;
+      this.terrainTex[tn] = img;
     }
   }
 
@@ -95,14 +120,24 @@ export class WorldMapRenderer {
       this.seed = state.seed;
       this.mapSize = state.mapSize;
       this.terrainGrid = generateTerrainGrid(state.seed, state.mapSize);
+      // Record occupied landmarks so forest/hill stamps never clash underneath castles or outposts
+      this.occupiedKeySet = new Set();
+      for (const pl of state.players) this.occupiedKeySet.add(`${pl.x},${pl.y}`);
+      for (const op of state.outposts) this.occupiedKeySet.add(`${op.x},${op.y}`);
+      if (state.wonder) {
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            this.occupiedKeySet.add(`${state.wonder.x + dx},${state.wonder.y + dy}`);
+          }
+        }
+      }
       this._buildTerrainCache();
       if (state.me) {
-        this.centerOn(state.me.x, state.me.y, 0.92);
+        this.centerOn(state.me.x, state.me.y, 0.94);
       }
     }
   }
 
-  // Pre-render the entire static medieval parchment-painted map once!
   _buildTerrainCache() {
     const size = this.mapSize;
     const px = size * TILE_PX;
@@ -111,80 +146,135 @@ export class WorldMapRenderer {
     off.height = px;
     const c = off.getContext('2d');
 
-    const baseColors = [
-      '#7f9458', // 0 plains
-      '#768b51', // 1 meadow
-      '#587042', // 2 forest
-      '#8d8364', // 3 hills
-      '#5d7e82', // 4 river
-    ];
+    const grassImg = this.terrainTex.grass_tile;
+    const meadowImg = this.terrainTex.meadow_patch;
+    const rivImg = this.terrainTex.river_tex;
+    const plazaImg = this.terrainTex.wonder_plaza;
+    const forests = [this.terrainTex.forest_1, this.terrainTex.forest_2, this.terrainTex.forest_3];
+    const hills = [this.terrainTex.hill_1, this.terrainTex.hill_2];
 
+    const isImgOk = (im) => im && im.complete && im.naturalWidth > 0;
+
+    // 1. Base painted rolling emerald meadow (tiled seamlessly)
+    if (isImgOk(grassImg)) {
+      const pat = c.createPattern(grassImg, 'repeat');
+      c.fillStyle = pat;
+      c.fillRect(0, 0, px, px);
+    } else {
+      c.fillStyle = '#6f874c';
+      c.fillRect(0, 0, px, px);
+    }
+
+    // 2. Soft golden sunlit meadow patches for organic scale variety
+    if (isImgOk(meadowImg)) {
+      for (let y = 0; y < size; y += 2) {
+        for (let x = 0; x < size; x += 2) {
+          const h = ((x * 374761393) ^ (y * 668265263) ^ this.seed) >>> 0;
+          if (h % 3 === 0) {
+            const sz = TILE_PX * (2.2 + (h % 10) * 0.12);
+            c.globalAlpha = 0.42;
+            c.drawImage(meadowImg, x * TILE_PX - sz * 0.25, y * TILE_PX - sz * 0.25, sz, sz);
+          }
+        }
+      }
+      c.globalAlpha = 1;
+    }
+
+    // 3. Organic Painted River Ribbon (instead of blocky squares)
+    const cx = Math.floor(size / 2);
+    const cy = Math.floor(size / 2);
+    const riverPts = [];
+    for (let y = -1; y <= size + 1; y++) {
+      const rx = y * 0.75 + size * 0.25 - Math.sin(y * 0.35) * 1.8;
+      if (Math.hypot(rx - cx, y - cy) > 3.6) {
+        riverPts.push({ x: (rx + 0.5) * TILE_PX, y: (y + 0.5) * TILE_PX });
+      }
+    }
+    if (riverPts.length > 2) {
+      const traceRiver = () => {
+        c.beginPath();
+        c.moveTo(riverPts[0].x, riverPts[0].y);
+        for (let i = 1; i < riverPts.length - 1; i++) {
+          const xc = (riverPts[i].x + riverPts[i + 1].x) / 2;
+          const yc = (riverPts[i].y + riverPts[i + 1].y) / 2;
+          c.quadraticCurveTo(riverPts[i].x, riverPts[i].y, xc, yc);
+        }
+      };
+      c.save();
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      // Outer mossy-sand riverbank shadow
+      traceRiver();
+      c.strokeStyle = 'rgba(72, 62, 38, 0.48)';
+      c.lineWidth = TILE_PX * 1.02;
+      c.stroke();
+      // Warm earthen bank
+      traceRiver();
+      c.strokeStyle = 'rgba(156, 138, 94, 0.62)';
+      c.lineWidth = TILE_PX * 0.84;
+      c.stroke();
+      // Shimmering painted water texture fill
+      traceRiver();
+      c.strokeStyle = isImgOk(rivImg) ? c.createPattern(rivImg, 'repeat') : '#5d848b';
+      c.lineWidth = TILE_PX * 0.64;
+      c.stroke();
+      c.restore();
+    }
+
+    // 4. Genuine Hand-Painted Forest Groves & Rocky Mountain Crags (only on unoccupied terrain tiles)
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
+        if (this.occupiedKeySet.has(`${x},${y}`)) continue;
         const t = this.terrainGrid[y * size + x];
-        const wx = x * TILE_PX;
-        const wy = y * TILE_PX;
-        c.fillStyle = baseColors[t] || baseColors[0];
-        c.fillRect(wx, wy, TILE_PX, TILE_PX);
-
-        // Organic painterly subtle detail per tile
+        if (t !== 2 && t !== 3) continue;
         const hash = ((x * 73856093) ^ (y * 19349663) ^ this.seed) >>> 0;
+        const wx = (x + 0.5) * TILE_PX + ((hash % 13) - 6);
+        const wy = (y + 0.5) * TILE_PX + (((hash >> 4) % 13) - 6);
+
         if (t === 2) {
-          // Small stylized medieval pine/oak clusters
-          c.fillStyle = '#3f5630';
-          for (let k = 0; k < 3; k++) {
-            const ox = wx + 14 + ((hash >> (k * 4)) % 36);
-            const oy = wy + 16 + ((hash >> (k * 4 + 2)) % 34);
-            c.beginPath();
-            c.arc(ox, oy, 8 + (k % 2) * 3, 0, Math.PI * 2);
-            c.fill();
-            c.fillStyle = '#4e693b';
-            c.beginPath();
-            c.arc(ox - 2, oy - 2, 5 + (k % 2) * 2, 0, Math.PI * 2);
-            c.fill();
-            c.fillStyle = '#3f5630';
+          const fImg = forests[hash % forests.length];
+          if (isImgOk(fImg)) {
+            const sz = TILE_PX * (1.28 + ((hash >> 8) % 24) * 0.012);
+            c.drawImage(fImg, wx - sz / 2, wy - sz / 2, sz, sz);
           }
         } else if (t === 3) {
-          // Gentle parchment hill arcs
-          c.strokeStyle = 'rgba(68, 56, 38, 0.35)';
-          c.lineWidth = 2;
-          c.beginPath();
-          c.arc(wx + 32, wy + 44, 18, Math.PI * 1.1, Math.PI * 1.9);
-          c.stroke();
-        } else if (t === 4) {
-          // River shimmer highlight
-          c.strokeStyle = 'rgba(205, 224, 222, 0.32)';
-          c.lineWidth = 2;
-          c.beginPath();
-          c.moveTo(wx + 10, wy + 24);
-          c.quadraticCurveTo(wx + 32, wy + 18, wx + 54, wy + 34);
-          c.stroke();
-        } else if (hash % 5 === 0) {
-          // Subtle warm grass tuft
-          c.fillStyle = 'rgba(176, 188, 118, 0.25)';
-          c.fillRect(wx + (hash % 40) + 10, wy + ((hash >> 5) % 40) + 10, 8, 3);
+          const hImg = hills[hash % hills.length];
+          if (isImgOk(hImg)) {
+            const sz = TILE_PX * (1.22 + ((hash >> 8) % 20) * 0.012);
+            c.drawImage(hImg, wx - sz / 2, wy - sz / 2, sz, sz);
+          }
         }
-
-        // Subtle cartographic grid line
-        c.strokeStyle = 'rgba(42, 32, 18, 0.14)';
-        c.lineWidth = 1;
-        c.strokeRect(wx + 0.5, wy + 0.5, TILE_PX - 1, TILE_PX - 1);
       }
     }
 
-    // Royal central wonder sanctuary border
-    const cx = Math.floor(size / 2) * TILE_PX;
-    const cy = Math.floor(size / 2) * TILE_PX;
-    c.fillStyle = 'rgba(206, 168, 92, 0.24)';
-    c.fillRect(cx - TILE_PX * 0.5, cy - TILE_PX * 0.5, TILE_PX * 2, TILE_PX * 2);
-    c.strokeStyle = 'rgba(218, 175, 80, 0.65)';
-    c.lineWidth = 2.5;
-    c.strokeRect(cx - 2, cy - 2, TILE_PX + 4, TILE_PX + 4);
+    // 5. Whisper-soft cartographer grid overlay (barely visible, keeps coordinate sense without harsh boxes)
+    c.strokeStyle = 'rgba(42, 30, 14, 0.085)';
+    c.lineWidth = 1;
+    c.beginPath();
+    for (let i = 1; i < size; i++) {
+      const p = i * TILE_PX + 0.5;
+      c.moveTo(p, 0);
+      c.lineTo(p, px);
+      c.moveTo(0, p);
+      c.lineTo(px, p);
+    }
+    c.stroke();
 
-    // Map border parchment frame
-    c.strokeStyle = '#3a2714';
-    c.lineWidth = 8;
-    c.strokeRect(4, 4, px - 8, px - 8);
+    // 6. Central Royal Wonder Stone Sanctuary Plaza (painted octagonal stone court)
+    const wcx = (cx + 0.5) * TILE_PX;
+    const wcy = (cy + 0.5) * TILE_PX;
+    if (isImgOk(plazaImg)) {
+      const psz = TILE_PX * 2.55;
+      c.drawImage(plazaImg, wcx - psz / 2, wcy - psz / 2 + 4, psz, psz);
+    }
+
+    // 7. Ornate Map Frontier Frame
+    c.strokeStyle = '#382413';
+    c.lineWidth = 14;
+    c.strokeRect(7, 7, px - 14, px - 14);
+    c.strokeStyle = 'rgba(218, 178, 92, 0.65)';
+    c.lineWidth = 2;
+    c.strokeRect(16, 16, px - 32, px - 32);
 
     this.terrainCache = off;
   }
@@ -271,7 +361,6 @@ export class WorldMapRenderer {
       { passive: false }
     );
 
-    // Minimap click/tap to jump camera
     if (this.miniCanvas) {
       const jumpMini = (e) => {
         const r = this.miniCanvas.getBoundingClientRect();
@@ -287,7 +376,6 @@ export class WorldMapRenderer {
 
   render(nowMs) {
     if (!this.state || !this.terrainCache || !this.viewW) return;
-    // Throttle FPS slightly in low-power mode (~20fps instead of 60fps)
     if (this.lowPower && nowMs - this.lastRenderTime < 48) return;
     this.lastRenderTime = nowMs;
 
@@ -298,15 +386,13 @@ export class WorldMapRenderer {
 
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#241b12';
+    ctx.fillStyle = '#1f170f';
     ctx.fillRect(0, 0, w, h);
 
-    // Camera transform
     ctx.translate(w / 2, h / 2);
     ctx.scale(this.zoom, this.zoom);
     ctx.translate(-this.camX, -this.camY);
 
-    // Viewport world bounds for culling
     const halfW = w / 2 / this.zoom;
     const halfH = h / 2 / this.zoom;
     const minWX = Math.max(0, this.camX - halfW - TILE_PX);
@@ -314,7 +400,7 @@ export class WorldMapRenderer {
     const maxWX = Math.min(this.mapSize * TILE_PX, this.camX + halfW + TILE_PX);
     const maxWY = Math.min(this.mapSize * TILE_PX, this.camY + halfH + TILE_PX);
 
-    // 1. Blit visible slice of pre-rendered static terrain cache (1 draw call!)
+    // 1. Blit visible viewport slice of full hand-painted terrain cache
     const sw = maxWX - minWX;
     const sh = maxWY - minWY;
     if (sw > 0 && sh > 0) {
@@ -325,6 +411,13 @@ export class WorldMapRenderer {
     const myAllies = me ? me.allies : [];
     const subSec = Math.min(1.2, (nowMs - this.lastStateAt) / 1000);
     const simSec = this.state.elapsedSec + subSec;
+
+    const drawGroundedShadow = (cx, cy, rx, ry) => {
+      ctx.fillStyle = 'rgba(20, 14, 7, 0.34)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    };
 
     const drawSprite = (name, cx, cy, sz) => {
       const im = this.sprites[name];
@@ -339,21 +432,21 @@ export class WorldMapRenderer {
       return px >= minWX - TILE_PX && px <= maxWX + TILE_PX && py >= minWY - TILE_PX && py <= maxWY + TILE_PX;
     };
 
-    // 2. Neutral & Captured Resource Outposts
+    // 2. Resource Outposts (Goldmines & Farmsteads)
     for (const op of this.state.outposts) {
       if (!inView(op.x, op.y)) continue;
       const cx = (op.x + 0.5) * TILE_PX;
       const cy = (op.y + 0.5) * TILE_PX;
-      drawSprite(op.kind === 'goldmine' ? 'goldmine' : 'farmstead', cx, cy - 2, TILE_PX * 0.92);
+      drawGroundedShadow(cx, cy + 16, 26, 12);
+      drawSprite(op.kind === 'goldmine' ? 'goldmine' : 'farmstead', cx, cy - 2, TILE_PX * 1.02);
 
-      // Owner pennant dot if occupied
       if (op.ownerId) {
         const owner = this.state.players.find((pl) => pl.id === op.ownerId);
         ctx.fillStyle = owner ? owner.color : '#c99635';
         ctx.strokeStyle = '#f8ecd0';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(cx + 20, cy - 20, 6.5, 0, Math.PI * 2);
+        ctx.arc(cx + 22, cy - 22, 6.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       }
@@ -364,23 +457,23 @@ export class WorldMapRenderer {
     if (wonder && wonder.enabled && inView(wonder.x, wonder.y)) {
       const cx = (wonder.x + 0.5) * TILE_PX;
       const cy = (wonder.y + 0.5) * TILE_PX;
+      drawGroundedShadow(cx, cy + 20, 42, 18);
       if (!this.lowPower && wonder.unlocked) {
         const pulse = 0.5 + 0.5 * Math.sin(nowMs * 0.004);
-        ctx.strokeStyle = `rgba(235, 190, 82, ${0.35 + pulse * 0.45})`;
+        ctx.strokeStyle = `rgba(242, 200, 91, ${0.42 + pulse * 0.45})`;
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(cx, cy, TILE_PX * 0.62, 0, Math.PI * 2);
+        ctx.ellipse(cx, cy + 12, 46, 26, 0, 0, Math.PI * 2);
         ctx.stroke();
       }
-      drawSprite('wonder', cx, cy - 4, TILE_PX * 1.24);
-      // Label banner
+      drawSprite('wonder', cx, cy - 8, TILE_PX * 1.48);
       const wOwner = wonder.ownerId ? this.state.players.find((p) => p.id === wonder.ownerId) : null;
       const label = wonder.unlocked
         ? wOwner
           ? `王座・${wOwner.name} (${Math.floor((wonder.holdSec / wonder.holdTargetSec) * 100)}%)`
           : '中央王座奇觀（可爭奪）'
         : `王座封印 (${wonder.unlockLeft}s)`;
-      this._drawBanner(ctx, cx, cy + 34, label, wOwner ? wOwner.color : '#7b5314', '#fff2cb');
+      this._drawBanner(ctx, cx, cy + 38, label, wOwner ? wOwner.color : '#7b5314', '#fff2cb');
     }
 
     // 4. Player Castles
@@ -390,53 +483,55 @@ export class WorldMapRenderer {
       const cy = (pl.y + 0.5) * TILE_PX;
 
       if (!pl.alive) {
-        drawSprite('ruins', cx, cy, TILE_PX * 0.88);
-        this._drawBanner(ctx, cx, cy + 28, `${pl.name}（廢墟）`, '#3a332c', '#b7aa99');
+        drawGroundedShadow(cx, cy + 14, 24, 11);
+        drawSprite('ruins', cx, cy, TILE_PX * 0.94);
+        this._drawBanner(ctx, cx, cy + 30, `${pl.name}（廢墟）`, '#3a332c', '#b7aa99');
         continue;
       }
 
       const isMe = pl.id === this.viewerId;
       const isAlly = myAllies.includes(pl.id);
 
-      // Base ownership ring
-      ctx.strokeStyle = isMe ? '#f2c85b' : isAlly ? '#4fb377' : pl.color;
+      drawGroundedShadow(cx, cy + 15, 30, 14);
+      // Heraldic territory ring
+      ctx.strokeStyle = isMe ? '#f2c85b' : isAlly ? '#55c984' : pl.color;
       ctx.lineWidth = isMe ? 3.2 : 2.2;
       ctx.beginPath();
-      ctx.ellipse(cx, cy + 12, 26, 15, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy + 15, 31, 16, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Castle sprite scaled by Keep level
       const spr = pl.keepLv >= 5 ? 'castle_t3' : pl.keepLv >= 3 ? 'castle_t2' : 'castle_t1';
-      drawSprite(spr, cx, cy - 4, TILE_PX * 1.04);
+      drawSprite(spr, cx, cy - 5, TILE_PX * 1.14);
 
       // Peace shield golden dome
       if (pl.shieldLeft > 0) {
-        ctx.fillStyle = 'rgba(242, 214, 134, 0.16)';
-        ctx.strokeStyle = 'rgba(242, 214, 134, 0.78)';
-        ctx.lineWidth = 2;
+        const g = ctx.createRadialGradient(cx, cy - 6, 8, cx, cy, 34);
+        g.addColorStop(0, 'rgba(255, 236, 175, 0.04)');
+        g.addColorStop(1, 'rgba(242, 206, 112, 0.28)');
+        ctx.fillStyle = g;
+        ctx.strokeStyle = 'rgba(246, 220, 138, 0.82)';
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+        ctx.arc(cx, cy - 2, 33, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       }
 
-      // Damaged Castle HP bar
       if (pl.castleHp < pl.castleMaxHp) {
-        const bw = 46;
+        const bw = 48;
         const ratio = Math.max(0, pl.castleHp / pl.castleMaxHp);
         ctx.fillStyle = '#25170f';
-        ctx.fillRect(cx - bw / 2, cy - 34, bw, 5);
+        ctx.fillRect(cx - bw / 2, cy - 38, bw, 5);
         ctx.fillStyle = ratio > 0.5 ? '#c99635' : '#b83227';
-        ctx.fillRect(cx - bw / 2 + 1, cy - 33, (bw - 2) * ratio, 3);
+        ctx.fillRect(cx - bw / 2 + 1, cy - 37, (bw - 2) * ratio, 3);
       }
 
-      // Nameplate
-      const bg = isMe ? '#8c5d12' : isAlly ? '#246644' : '#322217';
+      const bg = isMe ? '#8c5d12' : isAlly ? '#246644' : '#302015';
       const tag = `Lv.${pl.keepLv} ${pl.name}`;
-      this._drawBanner(ctx, cx, cy + 28, tag, bg, isMe ? '#fff4cf' : '#f2e4c7', pl.color);
+      this._drawBanner(ctx, cx, cy + 31, tag, bg, isMe ? '#fff4cf' : '#f2e4c7', pl.color);
     }
 
-    // 5. Active Marches (smooth client-side interpolation!)
+    // 5. Active Marches
     for (const m of this.state.marches) {
       const fx = (m.fromX + 0.5) * TILE_PX;
       const fy = (m.fromY + 0.5) * TILE_PX;
@@ -455,18 +550,20 @@ export class WorldMapRenderer {
         ? '#58c484'
         : '#d97a45';
 
-      // March route line
       ctx.save();
-      ctx.strokeStyle = lineColor;
-      ctx.lineWidth = isHostileToMe || isMine ? 2.8 : 1.8;
-      ctx.setLineDash(m.kind === 'scout' ? [5, 5] : [10, 6]);
+      ctx.strokeStyle = 'rgba(20, 12, 6, 0.45)';
+      ctx.lineWidth = 4.5;
+      ctx.setLineDash(m.kind === 'scout' ? [5, 5] : [11, 7]);
       ctx.beginPath();
       ctx.moveTo(fx, fy);
       ctx.lineTo(tx, ty);
       ctx.stroke();
+
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = isHostileToMe || isMine ? 2.6 : 1.8;
+      ctx.stroke();
       ctx.restore();
 
-      // Interpolated army token
       const dur = Math.max(0.1, m.arriveAt - m.startedAt);
       const prog = Math.max(0, Math.min(1, (simSec - m.startedAt) / dur));
       const mx = fx + (tx - fx) * prog;
@@ -476,56 +573,53 @@ export class WorldMapRenderer {
       ctx.strokeStyle = lineColor;
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(mx, my, m.kind === 'scout' ? 7 : 10, 0, Math.PI * 2);
+      ctx.arc(mx, my, m.kind === 'scout' ? 8 : 11, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Direction arrow pip inside token
       const ang = Math.atan2(ty - fy, tx - fx);
       ctx.fillStyle = '#f8ecd0';
       ctx.beginPath();
-      ctx.moveTo(mx + Math.cos(ang) * 6, my + Math.sin(ang) * 6);
-      ctx.lineTo(mx + Math.cos(ang + 2.4) * 5, my + Math.sin(ang + 2.4) * 5);
-      ctx.lineTo(mx + Math.cos(ang - 2.4) * 5, my + Math.sin(ang - 2.4) * 5);
+      ctx.moveTo(mx + Math.cos(ang) * 6.5, my + Math.sin(ang) * 6.5);
+      ctx.lineTo(mx + Math.cos(ang + 2.4) * 5.2, my + Math.sin(ang + 2.4) * 5.2);
+      ctx.lineTo(mx + Math.cos(ang - 2.4) * 5.2, my + Math.sin(ang - 2.4) * 5.2);
       ctx.closePath();
       ctx.fill();
     }
 
-    // 6. Selected Tile Highlight
+    // 6. Selected Tile Selection Bracket
     if (this.selectedTile) {
       const sx = this.selectedTile.x * TILE_PX;
       const sy = this.selectedTile.y * TILE_PX;
-      ctx.strokeStyle = '#f6dc8a';
+      ctx.strokeStyle = '#f8e096';
       ctx.lineWidth = 3;
-      ctx.strokeRect(sx + 2, sy + 2, TILE_PX - 4, TILE_PX - 4);
+      ctx.strokeRect(sx + 3, sy + 3, TILE_PX - 6, TILE_PX - 6);
     }
 
     ctx.restore();
-
-    // 7. Render Mini-map
     this._renderMinimap();
   }
 
   _drawBanner(ctx, cx, cy, text, bgColor, textColor, dotColor = null) {
-    ctx.font = 'bold 11px "Noto Serif TC", Georgia, serif';
+    ctx.font = 'bold 11.5px "Noto Serif TC", Georgia, serif';
     const tw = ctx.measureText(text).width;
-    const padX = dotColor ? 14 : 8;
+    const padX = dotColor ? 15 : 10;
     const bw = tw + padX + 8;
-    const bh = 18;
+    const bh = 20;
     ctx.fillStyle = bgColor;
-    ctx.globalAlpha = 0.9;
+    ctx.globalAlpha = 0.94;
     ctx.beginPath();
-    ctx.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, 4);
+    ctx.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, 5);
     ctx.fill();
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = 'rgba(218, 178, 92, 0.72)';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(226, 188, 102, 0.8)';
+    ctx.lineWidth = 1.2;
     ctx.stroke();
 
     if (dotColor) {
       ctx.fillStyle = dotColor;
       ctx.beginPath();
-      ctx.arc(cx - bw / 2 + 8, cy, 3.6, 0, Math.PI * 2);
+      ctx.arc(cx - bw / 2 + 9, cy, 3.8, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -536,46 +630,42 @@ export class WorldMapRenderer {
   }
 
   _renderMinimap() {
-    if (!this.miniCtx || !this.state) return;
+    if (!this.miniCtx || !this.state || !this.terrainCache) return;
     const mc = this.miniCtx;
     const mw = this.miniCanvas.width;
     const mh = this.miniCanvas.height;
     const scale = mw / this.mapSize;
 
-    mc.fillStyle = '#53643b';
-    mc.fillRect(0, 0, mw, mh);
+    // Draw scaled painted world terrain directly into minimap!
+    mc.drawImage(this.terrainCache, 0, 0, mw, mh);
 
-    // Outposts
     for (const op of this.state.outposts) {
-      mc.fillStyle = op.kind === 'goldmine' ? '#d4a63a' : '#96c45a';
-      mc.fillRect(op.x * scale, op.y * scale, Math.max(2, scale * 0.9), Math.max(2, scale * 0.9));
+      mc.fillStyle = op.kind === 'goldmine' ? '#f0c44d' : '#a8de68';
+      mc.fillRect(op.x * scale, op.y * scale, Math.max(2.2, scale * 0.9), Math.max(2.2, scale * 0.9));
     }
 
-    // Wonder
     if (this.state.wonder?.enabled) {
-      mc.fillStyle = '#fff0a8';
-      mc.fillRect(this.state.wonder.x * scale - 2, this.state.wonder.y * scale - 2, 6, 6);
+      mc.fillStyle = '#fff5b8';
+      mc.fillRect(this.state.wonder.x * scale - 2.5, this.state.wonder.y * scale - 2.5, 7, 7);
     }
 
-    // Players
     const myAllies = this.state.me ? this.state.me.allies : [];
     for (const pl of this.state.players) {
       if (!pl.alive) continue;
       const isMe = pl.id === this.viewerId;
-      mc.fillStyle = isMe ? '#ffffff' : myAllies.includes(pl.id) ? '#55d48a' : '#d14338';
-      const sz = isMe ? 5 : 3.5;
+      mc.fillStyle = isMe ? '#ffffff' : myAllies.includes(pl.id) ? '#55e08e' : '#df463b';
+      const sz = isMe ? 5.5 : 3.8;
       mc.fillRect(pl.x * scale - sz / 2 + 1, pl.y * scale - sz / 2 + 1, sz, sz);
     }
 
-    // Viewport rectangle
     const halfW = this.viewW / 2 / this.zoom / TILE_PX;
     const halfH = this.viewH / 2 / this.zoom / TILE_PX;
     const vx = (this.camX / TILE_PX - halfW) * scale;
     const vy = (this.camY / TILE_PX - halfH) * scale;
     const vw = halfW * 2 * scale;
     const vh = halfH * 2 * scale;
-    mc.strokeStyle = '#f6dc8a';
-    mc.lineWidth = 1.3;
+    mc.strokeStyle = '#f8e096';
+    mc.lineWidth = 1.5;
     mc.strokeRect(vx, vy, vw, vh);
   }
 }

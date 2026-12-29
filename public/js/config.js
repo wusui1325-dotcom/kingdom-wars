@@ -1,5 +1,5 @@
 // Kingdom Wars — Shared Game Configuration & Balance Constants
-export const APP_VERSION = '20261229-2';
+export const APP_VERSION = '20261229-3';
 
 export const MAP_DEFAULT_SIZE = 32;
 export const MAX_ROOM_PLAYERS = 100;
@@ -28,6 +28,7 @@ export const BUILDINGS = {
   keep: {
     id: 'keep',
     name: '主堡',
+    hallTitle: '皇家王座大殿',
     desc: '王國核心，決定其他建築等級上限、出征佇列與基礎稅收。',
     img: 'assets/buildings/keep.webp',
     baseCost: 140,
@@ -41,6 +42,7 @@ export const BUILDINGS = {
   market: {
     id: 'market',
     name: '市集',
+    hallTitle: '皇家商會與糧市',
     desc: '繁榮商貿持續產出金幣，並提供以金幣緊急購糧的糧市管道。',
     img: 'assets/buildings/market.webp',
     baseCost: 70,
@@ -52,6 +54,7 @@ export const BUILDINGS = {
   farm: {
     id: 'farm',
     name: '農田',
+    hallTitle: '王國農政與糧倉署',
     desc: '耕作小麥持續產出糧食並擴充糧倉上限，避免大軍缺糧饑荒。',
     img: 'assets/buildings/farm.webp',
     baseCost: 65,
@@ -64,6 +67,7 @@ export const BUILDINGS = {
   barracks: {
     id: 'barracks',
     name: '兵營',
+    hallTitle: '皇家校場與軍械庫',
     desc: '訓練步兵、騎兵、弓兵與攻城衝車。3 級解鎖精銳兵階，5 級解鎖皇家近衛。',
     img: 'assets/buildings/barracks.webp',
     baseCost: 95,
@@ -77,6 +81,7 @@ export const BUILDINGS = {
   wall: {
     id: 'wall',
     name: '城牆與箭塔',
+    hallTitle: '城防司令部與箭樓',
     desc: '大幅強化守城防禦並向來犯敵軍施放箭雨；受損後可耗費金幣修繕。',
     img: 'assets/buildings/wall.webp',
     baseCost: 90,
@@ -90,6 +95,7 @@ export const BUILDINGS = {
   hospital: {
     id: 'hospital',
     name: '醫療帳篷',
+    hallTitle: '戰地皇家醫館',
     desc: '將戰敗陣亡士兵轉為可低價救治的傷兵，迅速重組軍團再戰。',
     img: 'assets/buildings/hospital.webp',
     baseCost: 85,
@@ -102,6 +108,7 @@ export const BUILDINGS = {
   academy: {
     id: 'academy',
     name: '戰爭學院',
+    hallTitle: '皇家戰爭學院與星象塔',
     desc: '研發內政、軍事與兵法科技，單局內塑造專屬戰略流派。',
     img: 'assets/buildings/academy.webp',
     baseCost: 110,
@@ -113,6 +120,7 @@ export const BUILDINGS = {
   watchtower: {
     id: 'watchtower',
     name: '瞭望塔',
+    hallTitle: '北境烽火台與諜報閣',
     desc: '提前預警敵軍來襲並看穿來襲規模，同時提升我方斥候偵察深度。',
     img: 'assets/buildings/watchtower.webp',
     baseCost: 80,
@@ -123,20 +131,20 @@ export const BUILDINGS = {
   },
 };
 
-// 12 courtyard slots positioned cleanly over the painterly courtyard map (percentage coordinates)
+// 12 courtyard slots aligned precisely onto the real hand-painted plots in castle_courtyard.webp!
 export const CASTLE_SLOTS = [
-  { slotId: 0, type: 'keep', label: '中央主堡', x: 50, y: 40, startLevel: 1, fixed: true },
-  { slotId: 1, type: 'wall', label: '南門城牆', x: 50, y: 82, startLevel: 1, fixed: true },
-  { slotId: 2, type: 'barracks', label: '西側兵營', x: 22, y: 54, startLevel: 1, fixed: true },
-  { slotId: 3, type: 'watchtower', label: '北瞭望塔', x: 50, y: 15, startLevel: 1, fixed: true },
-  { slotId: 4, type: 'academy', label: '戰爭學院', x: 76, y: 27, startLevel: 0, fixed: true },
-  { slotId: 5, type: 'hospital', label: '醫療帳篷', x: 79, y: 54, startLevel: 0, fixed: true },
-  { slotId: 6, type: 'market', label: '東區市集', x: 24, y: 27, startLevel: 1, fixed: true },
-  { slotId: 7, type: 'market', label: '西市商坊', x: 16, y: 74, startLevel: 0, fixed: true },
-  { slotId: 8, type: 'market', label: '皇家稅坊', x: 84, y: 74, startLevel: 0, fixed: true },
-  { slotId: 9, type: 'farm', label: '南郊農田', x: 34, y: 71, startLevel: 1, fixed: true },
-  { slotId: 10, type: 'farm', label: '溪畔麥田', x: 66, y: 71, startLevel: 0, fixed: true },
-  { slotId: 11, type: 'farm', label: '北坡良田', x: 35, y: 19, startLevel: 0, fixed: true },
+  { slotId: 0, type: 'keep', label: '中央主堡', x: 61.5, y: 20.5, startLevel: 1, builtInArt: true },
+  { slotId: 1, type: 'wall', label: '南門城牆', x: 28.0, y: 77.5, startLevel: 1, builtInArt: true },
+  { slotId: 2, type: 'barracks', label: '西側兵營', x: 36.8, y: 44.5, startLevel: 1, builtInArt: false },
+  { slotId: 3, type: 'watchtower', label: '北瞭望塔', x: 43.2, y: 27.5, startLevel: 1, builtInArt: false },
+  { slotId: 4, type: 'academy', label: '戰爭學院', x: 77.2, y: 36.2, startLevel: 0, builtInArt: false },
+  { slotId: 5, type: 'hospital', label: '醫療帳篷', x: 68.5, y: 51.2, startLevel: 0, builtInArt: false },
+  { slotId: 6, type: 'market', label: '東區市集', x: 49.5, y: 60.0, startLevel: 1, builtInArt: false },
+  { slotId: 7, type: 'market', label: '西市商坊', x: 59.8, y: 59.6, startLevel: 0, builtInArt: false },
+  { slotId: 8, type: 'market', label: '皇家稅坊', x: 23.2, y: 51.5, startLevel: 0, builtInArt: false },
+  { slotId: 9, type: 'farm', label: '南郊農田', x: 43.2, y: 74.5, startLevel: 1, builtInArt: false },
+  { slotId: 10, type: 'farm', label: '溪畔麥田', x: 55.2, y: 76.2, startLevel: 0, builtInArt: false },
+  { slotId: 11, type: 'farm', label: '北坡良田', x: 67.8, y: 74.0, startLevel: 0, builtInArt: false },
 ];
 
 export const TROOPS = {

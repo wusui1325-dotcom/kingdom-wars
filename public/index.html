@@ -6,7 +6,10 @@
   <meta name="theme-color" content="#241911" />
   <title>王國紀元：諸侯爭霸 — 場次戰略對決</title>
   <link rel="icon" type="image/svg+xml" href="assets/icons/crown.svg" />
-  <link rel="stylesheet" href="css/style.css?v=20261229-2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261229-3" />
 </head>
 <body>
   <div id="app">
@@ -69,13 +72,14 @@
 
         <div class="lobby-footer-note">
           金幣與糧食雙資源制・32×32 諸侯大陸・奇觀爭奪與同盟博弈
-          <span class="version-tag" id="version-tag">v20261229-2</span>
+          <span class="version-tag" id="version-tag">v20261229-3</span>
         </div>
       </main>
     </section>
 
     <!-- ==================== 2. READY / PRIVATE ROOM SCREEN ==================== -->
     <section id="screen-room" class="screen">
+      <div class="room-backdrop"></div>
       <div class="room-shell">
         <header class="room-header">
           <div class="room-header-left">
@@ -100,7 +104,6 @@
         </div>
 
         <div class="room-body">
-          <!-- Left: Members Roster -->
           <div class="parchment-card room-roster-card">
             <div class="card-head">
               <h3>諸侯席位</h3>
@@ -109,7 +112,6 @@
             <div id="room-members-list" class="members-grid"></div>
           </div>
 
-          <!-- Right: Settings Panel -->
           <div class="parchment-card room-settings-card">
             <div class="card-head">
               <h3>場次規則設定</h3>
@@ -195,7 +197,7 @@
         </div>
       </header>
 
-      <!-- Live Alert Strip (Famine / Incoming Attack / Peace Shield) -->
+      <!-- Live Alert Strip -->
       <div id="hud-alert-strip" class="alert-strip hidden"></div>
 
       <!-- Main Stage Container -->
@@ -203,15 +205,9 @@
         <!-- 3A. Castle Management View (DEFAULT) -->
         <div id="view-castle" class="stage-view active">
           <div class="castle-scroll-wrap">
-            <div class="castle-board" id="castle-board">
-              <!-- 12 interactive building plots injected dynamically -->
-            </div>
+            <div class="castle-board" id="castle-board"></div>
           </div>
-
-          <!-- Quick Queue Bar (Build / Train / Research) -->
           <div id="castle-queue-bar" class="queue-strip"></div>
-
-          <!-- Quick Building Shortcut Strip for narrow phones -->
           <div id="castle-quick-nav" class="castle-quick-nav"></div>
         </div>
 
@@ -219,7 +215,6 @@
         <div id="view-world" class="stage-view">
           <canvas id="world-canvas"></canvas>
 
-          <!-- Top-right Minimap + Camera Jump -->
           <div class="world-minimap-box">
             <canvas id="world-minimap" width="128" height="128"></canvas>
             <div class="minimap-btns">
@@ -228,11 +223,10 @@
             </div>
           </div>
 
-          <!-- Active Marches Floating Strip -->
           <div id="world-marches-strip" class="marches-strip"></div>
         </div>
 
-        <!-- Bottom-Left Fixed View Switcher (Castle <-> World Map) -->
+        <!-- Bottom-Left Fixed View Switcher -->
         <button id="btn-toggle-view" class="view-switch-btn">
           <img id="view-switch-ico" src="assets/icons/map.svg" alt="" class="switch-ico" />
           <div class="switch-text">
@@ -241,14 +235,14 @@
           </div>
         </button>
 
-        <!-- Bottom-Right Quick Army / Trade Summary Pill -->
+        <!-- Bottom-Right Quick Status Pill -->
         <div id="hud-quick-status" class="bottom-right-pill">
           <span id="hud-shield-tag" class="status-chip hidden">護盾</span>
           <span id="hud-hp-tag" class="status-chip">耐久 100/100</span>
-          <button id="btn-quick-buy-food" class="quick-food-btn" title="市集急購 200 糧食">急購糧草</button>
+          <button id="btn-quick-buy-food" class="quick-food-btn" title="市集急購 200 糧食">急購糧</button>
         </div>
 
-        <!-- Slide-up / Side Inspector Drawer (Building or World Tile) -->
+        <!-- World Map Tile Inspector Drawer -->
         <aside id="inspector-drawer" class="inspector-drawer hidden">
           <div class="drawer-header">
             <div id="inspector-title-wrap">
@@ -259,6 +253,36 @@
           </div>
           <div id="inspector-body" class="drawer-body"></div>
         </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 4. FULL-SCREEN BUILDING HALL OVERLAY ==================== -->
+    <section id="building-hall-overlay" class="hall-overlay hidden" aria-modal="true">
+      <div class="hall-backdrop"></div>
+      <div class="hall-frame">
+        <header class="hall-topbar">
+          <div class="hall-top-left">
+            <button id="btn-hall-back" class="hall-back-btn">
+              <span>← 返回城池</span>
+            </button>
+            <div class="hall-title-block">
+              <h2 id="hall-title">建築大殿</h2>
+              <div id="hall-subtitle" class="hall-subtitle">王國設施</div>
+            </div>
+          </div>
+          <div class="hall-top-res">
+            <div class="hall-res-pill">
+              <img src="assets/icons/gold.svg" alt="" class="ico-xs" />
+              <strong id="hall-gold">0</strong>
+            </div>
+            <div class="hall-res-pill" id="hall-food-pill">
+              <img src="assets/icons/food.svg" alt="" class="ico-xs" />
+              <strong id="hall-food">0</strong>
+            </div>
+          </div>
+        </header>
+
+        <div id="hall-content" class="hall-content"></div>
       </div>
     </section>
 
@@ -276,6 +300,6 @@
     <div id="toast-stack" class="toast-stack"></div>
   </div>
 
-  <script type="module" src="js/app.js?v=20261229-2"></script>
+  <script type="module" src="js/app.js?v=20261229-3"></script>
 </body>
 </html>
