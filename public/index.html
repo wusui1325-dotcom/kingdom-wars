@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#241911" />
+  <title>王國紀元：諸侯爭霸 — 場次戰略對決</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/crown.svg" />
+  <link rel="stylesheet" href="css/style.css?v=20261229-2" />
+</head>
+<body>
+  <div id="app">
+    <!-- ==================== 1. LOBBY SCREEN ==================== -->
+    <section id="screen-lobby" class="screen active">
+      <div class="lobby-backdrop"></div>
+      <div class="lobby-vignette"></div>
+
+      <header class="lobby-topbar">
+        <button id="btn-edit-name" class="lord-pill" title="點擊修改領主暱稱">
+          <img src="assets/icons/crown.svg" alt="" class="ico-sm" />
+          <span id="lobby-player-name">未命名領主</span>
+          <span class="pill-sub">更名</span>
+        </button>
+
+        <div class="lobby-controls">
+          <span id="lobby-live-stats" class="live-stat-pill">雲端大廳連線中</span>
+          <button id="btn-lobby-audio" class="icon-btn" title="音效開關">
+            <img id="lobby-audio-ico" src="assets/icons/sound.svg" alt="音效" />
+          </button>
+          <button id="btn-lobby-settings" class="icon-btn" title="效能與音效設定">
+            <img src="assets/icons/scroll.svg" alt="設定" />
+          </button>
+        </div>
+      </header>
+
+      <main class="lobby-center">
+        <div class="title-crest">
+          <img src="assets/icons/crown.svg" alt="" class="crest-crown" />
+          <div class="crest-eyebrow">CHRONICLES OF THE REALM</div>
+          <h1 class="game-title">王國紀元</h1>
+          <div class="game-subtitle">諸侯場次爭霸・輕量即時戰略</div>
+        </div>
+
+        <div class="lobby-actions">
+          <button id="btn-quick-match" class="royal-btn royal-btn-crimson">
+            <img src="assets/icons/swords.svg" alt="" class="btn-ico" />
+            <div class="btn-text">
+              <span class="btn-main">快速匹配</span>
+              <span class="btn-desc">2人 / 10人 / 20人場・自動配對準備間</span>
+            </div>
+          </button>
+
+          <button id="btn-rooms" class="royal-btn royal-btn-gold">
+            <img src="assets/icons/castle.svg" alt="" class="btn-ico" />
+            <div class="btn-text">
+              <span class="btn-main">房間對戰</span>
+              <span class="btn-desc">創建上限百人自訂房・6位房間碼邀友</span>
+            </div>
+          </button>
+
+          <button id="btn-solo" class="royal-btn royal-btn-emerald">
+            <img src="assets/icons/shield.svg" alt="" class="btn-ico" />
+            <div class="btn-text">
+              <span class="btn-main">單人戰役</span>
+              <span class="btn-desc">2人 / 10人 / 20人場・離線亦可暢玩</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="lobby-footer-note">
+          金幣與糧食雙資源制・32×32 諸侯大陸・奇觀爭奪與同盟博弈
+          <span class="version-tag" id="version-tag">v20261229-2</span>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== 2. READY / PRIVATE ROOM SCREEN ==================== -->
+    <section id="screen-room" class="screen">
+      <div class="room-shell">
+        <header class="room-header">
+          <div class="room-header-left">
+            <button id="btn-leave-room" class="wood-btn">離開</button>
+            <div>
+              <h2 id="room-title" class="room-title">準備間</h2>
+              <div id="room-subtitle" class="room-sub">預設為未準備狀態，全員準備後開戰</div>
+            </div>
+          </div>
+
+          <div class="room-header-right">
+            <div id="room-code-box" class="room-code-plaque">
+              <span class="code-label">6位房間碼</span>
+              <strong id="room-code-value" class="code-digits">------</strong>
+              <button id="btn-copy-code" class="copy-code-btn">複製</button>
+            </div>
+          </div>
+        </header>
+
+        <div id="room-countdown-bar" class="countdown-banner hidden">
+          號角將響！距離開戰尚餘 <strong id="room-countdown-num">3</strong> 秒...
+        </div>
+
+        <div class="room-body">
+          <!-- Left: Members Roster -->
+          <div class="parchment-card room-roster-card">
+            <div class="card-head">
+              <h3>諸侯席位</h3>
+              <span id="room-seat-counter" class="badge-gold">0 / 10</span>
+            </div>
+            <div id="room-members-list" class="members-grid"></div>
+          </div>
+
+          <!-- Right: Settings Panel -->
+          <div class="parchment-card room-settings-card">
+            <div class="card-head">
+              <h3>場次規則設定</h3>
+              <span id="room-role-badge" class="badge-wood">房員</span>
+            </div>
+            <div id="room-settings-form" class="settings-form"></div>
+          </div>
+        </div>
+
+        <footer class="room-footer">
+          <div class="room-footer-left">
+            <label id="quick-early-ai-wrap" class="early-ai-toggle hidden">
+              <input type="checkbox" id="chk-early-ai" />
+              <span>同意人數未滿時以 AI 補位提前開局</span>
+            </label>
+            <span id="room-status-hint" class="room-hint">等待各位領主準備就緒</span>
+          </div>
+
+          <div class="room-footer-right">
+            <button id="btn-room-ready" class="action-btn action-btn-gold">準備</button>
+            <button id="btn-room-start" class="action-btn action-btn-crimson hidden">開始遊戲</button>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ==================== 3. IN-GAME SCREEN ==================== -->
+    <section id="screen-game" class="screen">
+      <!-- Top Resource HUD -->
+      <header class="game-hud-top">
+        <div class="hud-resources">
+          <div class="res-box" id="hud-gold-box" title="金幣與每秒產量">
+            <img src="assets/icons/gold.svg" alt="" class="res-ico" />
+            <div class="res-vals">
+              <strong id="hud-gold">0</strong>
+              <span id="hud-gold-rate" class="rate-pos">+0/s</span>
+            </div>
+          </div>
+
+          <div class="res-box" id="hud-food-box" title="糧食與淨產量（扣除軍糧消耗）">
+            <img src="assets/icons/food.svg" alt="" class="res-ico" />
+            <div class="res-vals">
+              <strong id="hud-food">0</strong>
+              <span id="hud-food-rate" class="rate-pos">+0/s</span>
+            </div>
+          </div>
+
+          <div class="res-box hud-army-box" id="hud-army-box" title="總兵力與國力">
+            <img src="assets/icons/swords.svg" alt="" class="res-ico" />
+            <div class="res-vals">
+              <strong id="hud-troops">0</strong>
+              <span id="hud-power" class="rate-neutral">戰力 0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-center-status">
+          <button id="btn-wonder-status" class="wonder-pill" title="點擊定位中央王座奇觀">
+            <img src="assets/icons/crown.svg" alt="" class="ico-xs" />
+            <span id="hud-wonder-text">王座封印中</span>
+          </button>
+          <span id="hud-clock" class="clock-pill">00:00</span>
+        </div>
+
+        <div class="hud-right-tools">
+          <button id="btn-open-reports" class="hud-tool-btn" title="戰報與偵察情報">
+            <img src="assets/icons/scroll.svg" alt="戰報" />
+            <span class="tool-lbl">戰報</span>
+            <span id="badge-reports" class="notif-dot hidden">0</span>
+          </button>
+          <button id="btn-open-diplomacy" class="hud-tool-btn" title="私信、同盟與頻道">
+            <img src="assets/icons/mail.svg" alt="外交" />
+            <span class="tool-lbl">外交</span>
+            <span id="badge-diplomacy" class="notif-dot hidden">0</span>
+          </button>
+          <button id="btn-open-ranks" class="hud-tool-btn" title="諸侯排名">
+            <img src="assets/icons/crown.svg" alt="排行" />
+            <span class="tool-lbl">榜單</span>
+          </button>
+          <button id="btn-game-settings" class="hud-tool-btn" title="音效與效能設定">
+            <img src="assets/icons/sound.svg" alt="設定" />
+          </button>
+        </div>
+      </header>
+
+      <!-- Live Alert Strip (Famine / Incoming Attack / Peace Shield) -->
+      <div id="hud-alert-strip" class="alert-strip hidden"></div>
+
+      <!-- Main Stage Container -->
+      <div class="game-stage">
+        <!-- 3A. Castle Management View (DEFAULT) -->
+        <div id="view-castle" class="stage-view active">
+          <div class="castle-scroll-wrap">
+            <div class="castle-board" id="castle-board">
+              <!-- 12 interactive building plots injected dynamically -->
+            </div>
+          </div>
+
+          <!-- Quick Queue Bar (Build / Train / Research) -->
+          <div id="castle-queue-bar" class="queue-strip"></div>
+
+          <!-- Quick Building Shortcut Strip for narrow phones -->
+          <div id="castle-quick-nav" class="castle-quick-nav"></div>
+        </div>
+
+        <!-- 3B. 32x32 World Map View -->
+        <div id="view-world" class="stage-view">
+          <canvas id="world-canvas"></canvas>
+
+          <!-- Top-right Minimap + Camera Jump -->
+          <div class="world-minimap-box">
+            <canvas id="world-minimap" width="128" height="128"></canvas>
+            <div class="minimap-btns">
+              <button id="btn-jump-home" class="mini-wood-btn">回主城</button>
+              <button id="btn-jump-wonder" class="mini-wood-btn">看奇觀</button>
+            </div>
+          </div>
+
+          <!-- Active Marches Floating Strip -->
+          <div id="world-marches-strip" class="marches-strip"></div>
+        </div>
+
+        <!-- Bottom-Left Fixed View Switcher (Castle <-> World Map) -->
+        <button id="btn-toggle-view" class="view-switch-btn">
+          <img id="view-switch-ico" src="assets/icons/map.svg" alt="" class="switch-ico" />
+          <div class="switch-text">
+            <span class="switch-sub">切換視角</span>
+            <strong id="view-switch-label">世界地圖</strong>
+          </div>
+        </button>
+
+        <!-- Bottom-Right Quick Army / Trade Summary Pill -->
+        <div id="hud-quick-status" class="bottom-right-pill">
+          <span id="hud-shield-tag" class="status-chip hidden">護盾</span>
+          <span id="hud-hp-tag" class="status-chip">耐久 100/100</span>
+          <button id="btn-quick-buy-food" class="quick-food-btn" title="市集急購 200 糧食">急購糧草</button>
+        </div>
+
+        <!-- Slide-up / Side Inspector Drawer (Building or World Tile) -->
+        <aside id="inspector-drawer" class="inspector-drawer hidden">
+          <div class="drawer-header">
+            <div id="inspector-title-wrap">
+              <h3 id="inspector-title">詳情</h3>
+              <span id="inspector-subtitle" class="drawer-sub"></span>
+            </div>
+            <button id="btn-close-inspector" class="close-x" aria-label="關閉">×</button>
+          </div>
+          <div id="inspector-body" class="drawer-body"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== GLOBAL MODALS & TOASTS ==================== -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+      <div id="modal-card" class="modal-card">
+        <div class="modal-head">
+          <h3 id="modal-title">視窗</h3>
+          <button id="btn-modal-close" class="close-x" aria-label="關閉">×</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <div id="toast-stack" class="toast-stack"></div>
+  </div>
+
+  <script type="module" src="js/app.js?v=20261229-2"></script>
+</body>
+</html>

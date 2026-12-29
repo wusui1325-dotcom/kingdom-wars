@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+
+<defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6dc8a"/>
+    <stop offset="48%" stop-color="#c99635"/>
+    <stop offset="100%" stop-color="#7c5215"/>
+  </linearGradient>
+  <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#e5e8ec"/>
+    <stop offset="50%" stop-color="#9aa3ad"/>
+    <stop offset="100%" stop-color="#4e555e"/>
+  </linearGradient>
+  <linearGradient id="crimson" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b9382e"/>
+    <stop offset="100%" stop-color="#641812"/>
+  </linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#9e6d3e"/>
+    <stop offset="100%" stop-color="#4f3117"/>
+  </linearGradient>
+  <radialGradient id="medallion" cx="35%" cy="30%" r="70%">
+    <stop offset="0%" stop-color="#4e3824"/>
+    <stop offset="75%" stop-color="#291c12"/>
+    <stop offset="100%" stop-color="#19110a"/>
+  </radialGradient>
+  <linearGradient id="parch" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f3e5c4"/>
+    <stop offset="100%" stop-color="#c8ad7c"/>
+  </linearGradient>
+</defs>
+
+<circle cx="48" cy="48" r="45" fill="url(#gold)" stroke="#2c1c0c" stroke-width="2.5"/>
+<circle cx="48" cy="48" r="40" fill="url(#medallion)" stroke="#5c3e1b" stroke-width="1.5"/>
+<circle cx="48" cy="48" r="36" fill="none" stroke="#c99635" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 3"/>
+
+      <!-- Sloped Timber Roof -->
+      <polygon points="20,44 48,22 76,44 70,48 48,30 26,48" fill="url(#wood)" stroke="#1b140d" stroke-width="2"/>
+      <rect x="26" y="42" width="44" height="22" fill="#5e3b1c" stroke="#1b140d" stroke-width="2"/>
+      <!-- Iron-banded Battering Ram Beam -->
+      <rect x="16" y="48" width="56" height="11" rx="2" fill="url(#wood)" stroke="#1b140d" stroke-width="1.8"/>
+      <path d="M68 45 L81 51 L81 57 L68 62 Z" fill="url(#steel)" stroke="#1b140d" stroke-width="1.8"/>
+      <rect x="34" y="48" width="5" height="11" fill="url(#steel)"/>
+      <rect x="52" y="48" width="5" height="11" fill="url(#steel)"/>
+      <!-- Heavy Spoked Wheels -->
+      <circle cx="33" cy="68" r="9.5" fill="url(#wood)" stroke="url(#steel)" stroke-width="3"/>
+      <circle cx="33" cy="68" r="2.5" fill="url(#gold)"/>
+      <circle cx="62" cy="68" r="9.5" fill="url(#wood)" stroke="url(#steel)" stroke-width="3"/>
+      <circle cx="62" cy="68" r="2.5" fill="url(#gold)"/>
+    
+</svg>

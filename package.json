@@ -1,0 +1,17 @@
+{
+  "name": "kingdom-wars",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "workerd": "^1.20261225.1"
+  }
+}

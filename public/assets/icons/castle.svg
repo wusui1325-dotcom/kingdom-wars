@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+
+<defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6dc8a"/>
+    <stop offset="48%" stop-color="#c99635"/>
+    <stop offset="100%" stop-color="#7c5215"/>
+  </linearGradient>
+  <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#e5e8ec"/>
+    <stop offset="50%" stop-color="#9aa3ad"/>
+    <stop offset="100%" stop-color="#4e555e"/>
+  </linearGradient>
+  <linearGradient id="crimson" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b9382e"/>
+    <stop offset="100%" stop-color="#641812"/>
+  </linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#9e6d3e"/>
+    <stop offset="100%" stop-color="#4f3117"/>
+  </linearGradient>
+  <radialGradient id="medallion" cx="35%" cy="30%" r="70%">
+    <stop offset="0%" stop-color="#4e3824"/>
+    <stop offset="75%" stop-color="#291c12"/>
+    <stop offset="100%" stop-color="#19110a"/>
+  </radialGradient>
+  <linearGradient id="parch" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f3e5c4"/>
+    <stop offset="100%" stop-color="#c8ad7c"/>
+  </linearGradient>
+</defs>
+
+
+      <path d="M12 54 L12 20 L19 20 L19 26 L26 26 L26 14 L38 14 L38 26 L45 26 L45 20 L52 20 L52 54 Z" fill="url(#steel)" stroke="#2c1c0c" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M25 54 L25 39 C25 34 39 34 39 39 L39 54 Z" fill="url(#wood)" stroke="#2c1c0c" stroke-width="2"/>
+      <rect x="29" y="21" width="6" height="8" rx="3" fill="#2c1c0c"/>
+      <line x1="32" y1="14" x2="32" y2="6" stroke="url(#gold)" stroke-width="2.2"/>
+      <polygon points="32,6 44,9.5 32,13" fill="url(#crimson)"/>
+    
+</svg>
