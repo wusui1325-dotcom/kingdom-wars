@@ -1,4 +1,4 @@
-/* Kingdom Wars — Classical Medieval Parchment, Walnut & Bronze Theme (v20261229-3)
+/* Kingdom Wars — Classical Medieval Parchment, Walnut & Bronze Theme (v20261229-4)
    Genuine painted backgrounds, vellum parchment grain, full-screen Building Halls, zero neon/emoji. */
 
 :root {
@@ -68,7 +68,7 @@ button { cursor: pointer; border: none; outline: none; }
   background-color: var(--parchment-light);
   background-image:
     radial-gradient(circle at 50% 0%, rgba(255, 249, 232, 0.55) 0%, rgba(188, 152, 92, 0.22) 100%),
-    url('../assets/bg/parchment_tex.webp?v=20261229-3');
+    url('../assets/bg/parchment_tex.webp?v=20261229-4');
   background-size: auto, 256px 256px;
 }
 
@@ -81,7 +81,7 @@ button { cursor: pointer; border: none; outline: none; }
 .lobby-backdrop {
   position: absolute;
   inset: 0;
-  background: url('../assets/bg/lobby.webp?v=20261229-3') center center / cover no-repeat;
+  background: url('../assets/bg/lobby.webp?v=20261229-4') center center / cover no-repeat;
   filter: saturate(1.02) brightness(0.88);
 }
 
@@ -248,7 +248,7 @@ button { cursor: pointer; border: none; outline: none; }
   inset: 0;
   background:
     linear-gradient(rgba(22, 14, 8, 0.78), rgba(22, 14, 8, 0.88)),
-    url('../assets/bg/lobby.webp?v=20261229-3') center center / cover no-repeat;
+    url('../assets/bg/lobby.webp?v=20261229-4') center center / cover no-repeat;
   filter: blur(2px);
 }
 
@@ -623,7 +623,7 @@ button { cursor: pointer; border: none; outline: none; }
   width: min(100%, 1344px);
   min-width: 780px;
   aspect-ratio: 16 / 9;
-  background: url('../assets/bg/castle_courtyard.webp?v=20261229-3') center center / cover no-repeat;
+  background: url('../assets/bg/castle_courtyard.webp?v=20261229-4') center center / cover no-repeat;
   box-shadow: 0 0 60px rgba(0, 0, 0, 0.72), inset 0 0 36px rgba(24, 15, 7, 0.35);
 }
 
@@ -899,7 +899,7 @@ button { cursor: pointer; border: none; outline: none; }
   inset: 0;
   background:
     linear-gradient(rgba(20, 13, 7, 0.84), rgba(20, 13, 7, 0.92)),
-    url('../assets/bg/castle_courtyard.webp?v=20261229-3') center center / cover no-repeat;
+    url('../assets/bg/castle_courtyard.webp?v=20261229-4') center center / cover no-repeat;
   filter: blur(4px);
 }
 
@@ -1010,7 +1010,7 @@ button { cursor: pointer; border: none; outline: none; }
   text-align: center;
   background:
     radial-gradient(circle at 50% 42%, rgba(255, 224, 152, 0.25) 0%, rgba(28, 18, 10, 0.82) 100%),
-    url('../assets/bg/lobby.webp?v=20261229-3') center center / cover no-repeat;
+    url('../assets/bg/lobby.webp?v=20261229-4') center center / cover no-repeat;
   border-bottom: 2px solid var(--bronze);
 }
 .hall-hero-img {
@@ -1610,7 +1610,7 @@ button { cursor: pointer; border: none; outline: none; }
     padding: 8px 8px 84px;
     background:
       linear-gradient(rgba(22, 16, 10, 0.42), rgba(20, 14, 8, 0.62)),
-      url('../assets/bg/castle_courtyard.webp?v=20261229-3') center top / cover no-repeat;
+      url('../assets/bg/castle_courtyard.webp?v=20261229-4') center top / cover no-repeat;
   }
   .castle-board {
     position: static;
@@ -1694,9 +1694,35 @@ button { cursor: pointer; border: none; outline: none; }
   .quick-food-btn { font-size: 11px; padding: 5px 7px; white-space: nowrap; }
 
   /* Full-Screen Hall mobile tweaks */
-  .hall-topbar { padding: max(8px, env(safe-area-inset-top)) 10px 8px; }
-  .hall-back-btn { padding: 7px 10px; font-size: 12px; }
-  .hall-res-pill { padding: 4px 7px; font-size: 12px; }
+  .hall-topbar {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: max(8px, env(safe-area-inset-top)) 10px 8px;
+  }
+  .hall-top-left {
+    display: contents;
+  }
+  .hall-back-btn {
+    order: 1;
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+  .hall-top-res {
+    order: 2;
+    margin-left: auto;
+  }
+  .hall-title-block {
+    order: 3;
+    flex: 1 0 100%;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(190, 142, 60, 0.28);
+  }
+  .hall-title-block h2 { font-size: 17px; }
+  .hall-res-pill { padding: 4px 8px; font-size: 12px; }
   .hall-content { padding: 12px 10px max(20px, env(safe-area-inset-bottom)); }
   .hall-main-panel { padding: 14px 12px; }
 

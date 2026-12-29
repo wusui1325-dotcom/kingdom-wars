@@ -15,17 +15,17 @@ import {
   getBuildingUpgradeCost,
   getBuildingUpgradeTime,
   getDefaultAllyLimit,
-} from './config.js?v=20261229-3';
+} from './config.js?v=20261229-4';
 import {
   createMatchState,
   tickMatch,
   applyAction,
   buildPlayerView,
   canAttackPlayer,
-} from './gameCore.js?v=20261229-3';
-import { audio } from './audio.js?v=20261229-3';
-import { WorldMapRenderer } from './worldMap.js?v=20261229-3';
-import { renderFullScreenBuildingHall } from './buildingHalls.js?v=20261229-3';
+} from './gameCore.js?v=20261229-4';
+import { audio } from './audio.js?v=20261229-4';
+import { WorldMapRenderer } from './worldMap.js?v=20261229-4';
+import { renderFullScreenBuildingHall } from './buildingHalls.js?v=20261229-4';
 
 // ==================== STATE & STORAGE ====================
 function getOrCreatePlayerId() {

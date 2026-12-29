@@ -2,8 +2,8 @@
 // Renders genuine painted oil-texture terrain (meadows, forests, rocky hills, sparkling rivers,
 // stone wonder plaza) cached offscreen for 60fps low-CPU performance on mobile & tablets.
 
-import { generateTerrainGrid } from './gameCore.js?v=20261229-3';
-import { APP_VERSION } from './config.js?v=20261229-3';
+import { generateTerrainGrid } from './gameCore.js?v=20261229-4';
+import { APP_VERSION } from './config.js?v=20261229-4';
 
 const TILE_PX = 68; // Slightly richer world tile size for crisp painted landmarks
 

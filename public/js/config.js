@@ -1,5 +1,5 @@
 // Kingdom Wars — Shared Game Configuration & Balance Constants
-export const APP_VERSION = '20261229-3';
+export const APP_VERSION = '20261229-4';
 
 export const MAP_DEFAULT_SIZE = 32;
 export const MAX_ROOM_PLAYERS = 100;

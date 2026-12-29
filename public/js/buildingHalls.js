@@ -11,7 +11,7 @@ import {
   MAX_BUILDING_LEVEL,
   getBuildingUpgradeCost,
   getBuildingUpgradeTime,
-} from './config.js?v=20261229-3';
+} from './config.js?v=20261229-4';
 
 function esc(s) {
   return String(s ?? '')
@@ -38,7 +38,7 @@ function getNextLevelComparison(type, lv) {
     rows.push(['基礎稅收', `+${b.goldPerSec[lv]}/s`, isMax ? null : `+${b.goldPerSec[next]}/s`]);
     rows.push(['出征佇列上限', `${b.marchSlots[lv]} 隊`, isMax ? null : `${b.marchSlots[next]} 隊`]);
     rows.push(['主城核心耐久', `${b.maxHp[lv]}`, isMax ? null : `${b.maxHp[next]}`]);
-    rows.push(['他建築等級上限', `Lv.${lv}`, isMax ? null : `Lv.${next}`]);
+    rows.push(['其他建築等級上限', `Lv.${lv}`, isMax ? null : `Lv.${next}`]);
   } else if (type === 'market') {
     rows.push(['本市集金幣產量', `+${b.goldPerSec[lv]}/s`, isMax ? null : `+${b.goldPerSec[next]}/s`]);
     rows.push(['每分鐘稅收', `+${b.goldPerSec[lv] * 60}`, isMax ? null : `+${b.goldPerSec[next] * 60}`]);
@@ -263,16 +263,16 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
                 locked
                   ? `<div style="padding:8px;text-align:center;background:rgba(148,38,30,0.1);border-radius:6px;color:var(--crimson);font-size:12px;font-weight:700;">需將兵營升級至 Lv.2 解鎖攻城衝車</div>`
                   : `
-                  <div class="troop-btns" style="justify-content:space-between;">
+                  <div class="troop-btns" style="flex-wrap:nowrap;">
                     ${[1, 5, 10, 25]
                       .map(
                         (cnt) =>
-                          `<button class="mini-train-btn" style="flex:1;" data-hall-train="${tid}" data-cnt="${cnt}" ${
+                          `<button class="mini-train-btn" style="flex:1;white-space:nowrap;padding:6px 4px;" title="花費 ${tr.costGold * cnt} 金幣" data-hall-train="${tid}" data-cnt="${cnt}" ${
                             me.gold < tr.costGold * cnt || me.trainQueue.length >= 4 ? 'disabled' : ''
-                          }>+${cnt} (${tr.costGold * cnt}金)</button>`
+                          }>+${cnt}</button>`
                       )
                       .join('')}
-                    <button class="mini-train-btn" style="background:var(--crimson);" data-hall-train="${tid}" data-cnt="${Math.max(1, maxBuy)}" ${
+                    <button class="mini-train-btn" style="flex:1.25;white-space:nowrap;padding:6px 4px;background:var(--crimson);" title="徵召最大可負擔數量 (${maxBuy})" data-hall-train="${tid}" data-cnt="${Math.max(1, maxBuy)}" ${
                       maxBuy < 1 || me.trainQueue.length >= 4 ? 'disabled' : ''
                     }>最大(${maxBuy})</button>
                   </div>
