@@ -15,17 +15,17 @@ import {
   getBuildingUpgradeCost,
   getBuildingUpgradeTime,
   getDefaultAllyLimit,
-} from './config.js?v=20261229-4';
+} from './config.js?v=20261229-5';
 import {
   createMatchState,
   tickMatch,
   applyAction,
   buildPlayerView,
   canAttackPlayer,
-} from './gameCore.js?v=20261229-4';
-import { audio } from './audio.js?v=20261229-4';
-import { WorldMapRenderer } from './worldMap.js?v=20261229-4';
-import { renderFullScreenBuildingHall } from './buildingHalls.js?v=20261229-4';
+} from './gameCore.js?v=20261229-5';
+import { audio } from './audio.js?v=20261229-5';
+import { WorldMapRenderer } from './worldMap.js?v=20261229-5';
+import { renderFullScreenBuildingHall } from './buildingHalls.js?v=20261229-5';
 
 // ==================== STATE & STORAGE ====================
 function getOrCreatePlayerId() {
@@ -177,7 +177,7 @@ function promptNickname(forced = false) {
 }
 
 function updateAudioIcons() {
-  const src = audio.muted ? 'assets/icons/mute.svg' : 'assets/icons/sound.svg';
+  const src = audio.muted ? 'assets/icons/mute.webp?v=20261229-5' : 'assets/icons/sound.webp?v=20261229-5';
   const ico1 = $('lobby-audio-ico');
   if (ico1) ico1.src = src;
   const btn2 = $('btn-game-settings')?.querySelector('img');
@@ -288,17 +288,17 @@ function openSizePickerModal(mode) {
       </p>
       <div class="choice-grid">
         <button class="choice-tile" data-size="2">
-          <img src="assets/icons/swords.svg" class="ico-md" alt="" />
+          <img src="assets/icons/swords.webp?v=20261229-5" class="ico-md" alt="" />
           <strong>2人場</strong>
           <span>雙雄對決・無同盟</span>
         </button>
         <button class="choice-tile" data-size="10">
-          <img src="assets/icons/castle.svg" class="ico-md" alt="" />
+          <img src="assets/icons/castle.webp?v=20261229-5" class="ico-md" alt="" />
           <strong>10人場</strong>
           <span>諸侯混戰・雙人盟</span>
         </button>
         <button class="choice-tile" data-size="20">
-          <img src="assets/icons/crown.svg" class="ico-md" alt="" />
+          <img src="assets/icons/crown.webp?v=20261229-5" class="ico-md" alt="" />
           <strong>20人場</strong>
           <span>大陸史詩・三人盟</span>
         </button>
@@ -323,12 +323,12 @@ function openRoomModeModal() {
     `
       <div class="choice-grid-2">
         <button id="btn-pick-create" class="choice-tile">
-          <img src="assets/icons/crown.svg" class="ico-md" alt="" />
+          <img src="assets/icons/crown.webp?v=20261229-5" class="ico-md" alt="" />
           <strong>創建房間</strong>
           <span>成為房主・最高可設 100 人場與自訂房規</span>
         </button>
         <button id="btn-pick-join" class="choice-tile">
-          <img src="assets/icons/scroll.svg" class="ico-md" alt="" />
+          <img src="assets/icons/scroll.webp?v=20261229-5" class="ico-md" alt="" />
           <strong>加入房間</strong>
           <span>輸入 6 位房間碼・以房員身分參戰</span>
         </button>
@@ -938,7 +938,7 @@ function setGameView(view) {
   const ico = $('view-switch-ico');
   if (view === 'castle') {
     lbl.textContent = '世界地圖';
-    ico.src = 'assets/icons/map.svg';
+    ico.src = 'assets/icons/map.webp?v=20261229-5';
     audio.setScene('castle');
     requestAnimationFrame(() => {
       const wrap = document.querySelector('.castle-scroll-wrap');
@@ -948,7 +948,7 @@ function setGameView(view) {
     });
   } else {
     lbl.textContent = '城池管理';
-    ico.src = 'assets/icons/castle.svg';
+    ico.src = 'assets/icons/castle.webp?v=20261229-5';
     audio.setScene('world');
     requestAnimationFrame(() => {
       client.worldMap?.resize();
@@ -987,24 +987,6 @@ function buildCastleBoardDom() {
     });
     board.appendChild(btn);
   }
-
-  // Right-side quick jump shortcuts
-  const nav = $('castle-quick-nav');
-  const shortcuts = [
-    { slotId: 0, label: '皇家王座大殿' },
-    { slotId: 2, label: '皇家校場兵營' },
-    { slotId: 4, label: '皇家戰爭學院' },
-    { slotId: 5, label: '戰地皇家醫館' },
-    { slotId: 1, label: '城防司令部' },
-    { slotId: 3, label: '北境烽火台' },
-  ];
-  nav.innerHTML = shortcuts.map((x) => `<button class="quick-nav-btn" data-qslot="${x.slotId}">${x.label}</button>`).join('');
-  nav.querySelectorAll('[data-qslot]').forEach((el) => {
-    el.addEventListener('click', () => {
-      audio.play('ui_click');
-      openBuildingHall(Number(el.dataset.qslot));
-    });
-  });
 }
 
 function onMatchStateUpdated() {
@@ -1370,16 +1352,16 @@ function renderWorldTileInspector(tx, ty) {
 
       <div class="world-action-grid">
         <button id="wact-attack" class="world-act-btn act-attack" ${isAlly ? 'disabled style="opacity:0.45;"' : ''}>
-          <img src="assets/icons/swords.svg" alt="" />攻擊
+          <img src="assets/icons/swords.webp?v=20261229-5" alt="" />攻擊
         </button>
         <button id="wact-scout" class="world-act-btn act-scout">
-          <img src="assets/icons/scout.svg" alt="" />偵察 (25金)
+          <img src="assets/icons/scout.webp?v=20261229-5" alt="" />偵察 (25金)
         </button>
         <button id="wact-pm" class="world-act-btn act-pm">
-          <img src="assets/icons/mail.svg" alt="" />私信
+          <img src="assets/icons/mail.webp?v=20261229-5" alt="" />私信
         </button>
         <button id="wact-ally" class="world-act-btn ${isAlly ? 'act-neutral' : 'act-ally'}" ${hasPendingOut ? 'disabled style="opacity:0.6;"' : ''}>
-          <img src="assets/icons/ally.svg" alt="" />${allyBtnLabel}
+          <img src="assets/icons/ally.webp?v=20261229-5" alt="" />${allyBtnLabel}
         </button>
       </div>
 

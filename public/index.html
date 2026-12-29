@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#241911" />
+  <meta name="theme-color" content="#1e1711" />
   <title>王國紀元：諸侯爭霸 — 場次戰略對決</title>
-  <link rel="icon" type="image/svg+xml" href="assets/icons/crown.svg" />
+  <link rel="icon" type="image/webp" href="assets/icons/crown.webp?v=20261229-5" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261229-4" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261229-5" />
 </head>
 <body>
   <div id="app">
@@ -20,7 +20,7 @@
 
       <header class="lobby-topbar">
         <button id="btn-edit-name" class="lord-pill" title="點擊修改領主暱稱">
-          <img src="assets/icons/crown.svg" alt="" class="ico-sm" />
+          <img src="assets/icons/crown.webp?v=20261229-5" alt="" class="ico-sm" />
           <span id="lobby-player-name">未命名領主</span>
           <span class="pill-sub">更名</span>
         </button>
@@ -28,25 +28,25 @@
         <div class="lobby-controls">
           <span id="lobby-live-stats" class="live-stat-pill">雲端大廳連線中</span>
           <button id="btn-lobby-audio" class="icon-btn" title="音效開關">
-            <img id="lobby-audio-ico" src="assets/icons/sound.svg" alt="音效" />
+            <img id="lobby-audio-ico" src="assets/icons/sound.webp?v=20261229-5" alt="音效" />
           </button>
           <button id="btn-lobby-settings" class="icon-btn" title="效能與音效設定">
-            <img src="assets/icons/scroll.svg" alt="設定" />
+            <img src="assets/icons/scroll.webp?v=20261229-5" alt="設定" />
           </button>
         </div>
       </header>
 
       <main class="lobby-center">
         <div class="title-crest">
-          <img src="assets/icons/crown.svg" alt="" class="crest-crown" />
+          <img src="assets/icons/crown.webp?v=20261229-5" alt="" class="crest-crown" />
           <div class="crest-eyebrow">CHRONICLES OF THE REALM</div>
           <h1 class="game-title">王國紀元</h1>
-          <div class="game-subtitle">諸侯場次爭霸・輕量即時戰略</div>
+          <div class="game-subtitle">諸侯場次爭霸・古典即時戰略</div>
         </div>
 
         <div class="lobby-actions">
           <button id="btn-quick-match" class="royal-btn royal-btn-crimson">
-            <img src="assets/icons/swords.svg" alt="" class="btn-ico" />
+            <img src="assets/icons/swords.webp?v=20261229-5" alt="" class="btn-ico" />
             <div class="btn-text">
               <span class="btn-main">快速匹配</span>
               <span class="btn-desc">2人 / 10人 / 20人場・自動配對準備間</span>
@@ -54,7 +54,7 @@
           </button>
 
           <button id="btn-rooms" class="royal-btn royal-btn-gold">
-            <img src="assets/icons/castle.svg" alt="" class="btn-ico" />
+            <img src="assets/icons/castle.webp?v=20261229-5" alt="" class="btn-ico" />
             <div class="btn-text">
               <span class="btn-main">房間對戰</span>
               <span class="btn-desc">創建上限百人自訂房・6位房間碼邀友</span>
@@ -62,7 +62,7 @@
           </button>
 
           <button id="btn-solo" class="royal-btn royal-btn-emerald">
-            <img src="assets/icons/shield.svg" alt="" class="btn-ico" />
+            <img src="assets/icons/shield.webp?v=20261229-5" alt="" class="btn-ico" />
             <div class="btn-text">
               <span class="btn-main">單人戰役</span>
               <span class="btn-desc">2人 / 10人 / 20人場・離線亦可暢玩</span>
@@ -72,7 +72,7 @@
 
         <div class="lobby-footer-note">
           金幣與糧食雙資源制・32×32 諸侯大陸・奇觀爭奪與同盟博弈
-          <span class="version-tag" id="version-tag">v20261229-4</span>
+          <span class="version-tag" id="version-tag">v20261229-5</span>
         </div>
       </main>
     </section>
@@ -140,11 +140,11 @@
 
     <!-- ==================== 3. IN-GAME SCREEN ==================== -->
     <section id="screen-game" class="screen">
-      <!-- Top Resource HUD -->
+      <!-- Serene Translucent Top HUD -->
       <header class="game-hud-top">
         <div class="hud-resources">
           <div class="res-box" id="hud-gold-box" title="金幣與每秒產量">
-            <img src="assets/icons/gold.svg" alt="" class="res-ico" />
+            <img src="assets/icons/gold.webp?v=20261229-5" alt="" class="res-ico" />
             <div class="res-vals">
               <strong id="hud-gold">0</strong>
               <span id="hud-gold-rate" class="rate-pos">+0/s</span>
@@ -152,7 +152,7 @@
           </div>
 
           <div class="res-box" id="hud-food-box" title="糧食與淨產量（扣除軍糧消耗）">
-            <img src="assets/icons/food.svg" alt="" class="res-ico" />
+            <img src="assets/icons/food.webp?v=20261229-5" alt="" class="res-ico" />
             <div class="res-vals">
               <strong id="hud-food">0</strong>
               <span id="hud-food-rate" class="rate-pos">+0/s</span>
@@ -160,7 +160,7 @@
           </div>
 
           <div class="res-box hud-army-box" id="hud-army-box" title="總兵力與國力">
-            <img src="assets/icons/swords.svg" alt="" class="res-ico" />
+            <img src="assets/icons/swords.webp?v=20261229-5" alt="" class="res-ico" />
             <div class="res-vals">
               <strong id="hud-troops">0</strong>
               <span id="hud-power" class="rate-neutral">戰力 0</span>
@@ -170,7 +170,7 @@
 
         <div class="hud-center-status">
           <button id="btn-wonder-status" class="wonder-pill" title="點擊定位中央王座奇觀">
-            <img src="assets/icons/crown.svg" alt="" class="ico-xs" />
+            <img src="assets/icons/crown.webp?v=20261229-5" alt="" class="ico-xs" />
             <span id="hud-wonder-text">王座封印中</span>
           </button>
           <span id="hud-clock" class="clock-pill">00:00</span>
@@ -178,21 +178,21 @@
 
         <div class="hud-right-tools">
           <button id="btn-open-reports" class="hud-tool-btn" title="戰報與偵察情報">
-            <img src="assets/icons/scroll.svg" alt="戰報" />
+            <img src="assets/icons/scroll.webp?v=20261229-5" alt="戰報" />
             <span class="tool-lbl">戰報</span>
             <span id="badge-reports" class="notif-dot hidden">0</span>
           </button>
           <button id="btn-open-diplomacy" class="hud-tool-btn" title="私信、同盟與頻道">
-            <img src="assets/icons/mail.svg" alt="外交" />
+            <img src="assets/icons/mail.webp?v=20261229-5" alt="外交" />
             <span class="tool-lbl">外交</span>
             <span id="badge-diplomacy" class="notif-dot hidden">0</span>
           </button>
           <button id="btn-open-ranks" class="hud-tool-btn" title="諸侯排名">
-            <img src="assets/icons/crown.svg" alt="排行" />
+            <img src="assets/icons/crown.webp?v=20261229-5" alt="排行" />
             <span class="tool-lbl">榜單</span>
           </button>
           <button id="btn-game-settings" class="hud-tool-btn" title="音效與效能設定">
-            <img src="assets/icons/sound.svg" alt="設定" />
+            <img src="assets/icons/sound.webp?v=20261229-5" alt="設定" />
           </button>
         </div>
       </header>
@@ -202,13 +202,12 @@
 
       <!-- Main Stage Container -->
       <div class="game-stage">
-        <!-- 3A. Castle Management View (DEFAULT) -->
+        <!-- 3A. Castle Management View (DEFAULT, clean & uncluttered) -->
         <div id="view-castle" class="stage-view active">
           <div class="castle-scroll-wrap">
             <div class="castle-board" id="castle-board"></div>
           </div>
           <div id="castle-queue-bar" class="queue-strip"></div>
-          <div id="castle-quick-nav" class="castle-quick-nav"></div>
         </div>
 
         <!-- 3B. 32x32 World Map View -->
@@ -228,14 +227,14 @@
 
         <!-- Bottom-Left Fixed View Switcher -->
         <button id="btn-toggle-view" class="view-switch-btn">
-          <img id="view-switch-ico" src="assets/icons/map.svg" alt="" class="switch-ico" />
+          <img id="view-switch-ico" src="assets/icons/map.webp?v=20261229-5" alt="" class="switch-ico" />
           <div class="switch-text">
             <span class="switch-sub">切換視角</span>
             <strong id="view-switch-label">世界地圖</strong>
           </div>
         </button>
 
-        <!-- Bottom-Right Quick Status Pill -->
+        <!-- Bottom-Right Calm Status Pill -->
         <div id="hud-quick-status" class="bottom-right-pill">
           <span id="hud-shield-tag" class="status-chip hidden">護盾</span>
           <span id="hud-hp-tag" class="status-chip">耐久 100/100</span>
@@ -258,7 +257,7 @@
 
     <!-- ==================== 4. FULL-SCREEN BUILDING HALL OVERLAY ==================== -->
     <section id="building-hall-overlay" class="hall-overlay hidden" aria-modal="true">
-      <div class="hall-backdrop"></div>
+      <div id="hall-backdrop" class="hall-backdrop"></div>
       <div class="hall-frame">
         <header class="hall-topbar">
           <div class="hall-top-left">
@@ -272,11 +271,11 @@
           </div>
           <div class="hall-top-res">
             <div class="hall-res-pill">
-              <img src="assets/icons/gold.svg" alt="" class="ico-xs" />
+              <img src="assets/icons/gold.webp?v=20261229-5" alt="" class="ico-xs" />
               <strong id="hall-gold">0</strong>
             </div>
             <div class="hall-res-pill" id="hall-food-pill">
-              <img src="assets/icons/food.svg" alt="" class="ico-xs" />
+              <img src="assets/icons/food.webp?v=20261229-5" alt="" class="ico-xs" />
               <strong id="hall-food">0</strong>
             </div>
           </div>
@@ -300,6 +299,6 @@
     <div id="toast-stack" class="toast-stack"></div>
   </div>
 
-  <script type="module" src="js/app.js?v=20261229-4"></script>
+  <script type="module" src="js/app.js?v=20261229-5"></script>
 </body>
 </html>

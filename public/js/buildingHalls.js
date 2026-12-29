@@ -1,5 +1,5 @@
-// Kingdom Wars — Full-Screen Bespoke Building Halls Renderer
-// Each of the 8 kingdom buildings opens into a dedicated, polished full-screen medieval hall.
+// Kingdom Wars — Full-Screen Bespoke Building Halls Renderer (v20261229-5)
+// Uses dedicated AI-painted architectural scenes, framed oil troop portraits, and spacious editorial UI.
 
 import {
   APP_VERSION,
@@ -11,7 +11,7 @@ import {
   MAX_BUILDING_LEVEL,
   getBuildingUpgradeCost,
   getBuildingUpgradeTime,
-} from './config.js?v=20261229-4';
+} from './config.js?v=20261229-5';
 
 function esc(s) {
   return String(s ?? '')
@@ -74,17 +74,20 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
   if (!slot) return;
   const b = BUILDINGS[slot.type];
   const buildingQ = me.buildQueue.find((q) => q.slotId === slotId);
+  const hallBgUrl = `${b.hallBg || 'assets/bg/hall_throne.webp'}?v=${APP_VERSION}`;
 
-  // Top Header values
+  // Apply building-specific painted architectural scene behind the hall!
+  const bgEl = document.getElementById('hall-backdrop');
+  if (bgEl) bgEl.style.backgroundImage = `url('${hallBgUrl}')`;
+
   document.getElementById('hall-title').textContent = b.hallTitle || b.name;
   document.getElementById('hall-subtitle').textContent = `${slot.label} ・ ${
-    slot.level === 0 ? '尚未興建' : `等級 Lv.${slot.level} / ${MAX_BUILDING_LEVEL}`
+    slot.level === 0 ? '待建空地' : `等級 Lv.${slot.level} / ${MAX_BUILDING_LEVEL}`
   }`;
   document.getElementById('hall-gold').textContent = Math.floor(me.gold).toLocaleString();
   document.getElementById('hall-food').textContent = `${Math.floor(me.food).toLocaleString()}/${rates.foodCap}`;
   document.getElementById('hall-food-pill').classList.toggle('danger', rates.famineStage > 0 || me.food < 30);
 
-  // Upgrade Sidebar
   const nextLv = slot.level + 1;
   const isMax = slot.level >= MAX_BUILDING_LEVEL;
   const cost = isMax ? 0 : getBuildingUpgradeCost(slot.type, nextLv);
@@ -107,10 +110,10 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
     const left = Math.max(1, Math.ceil(buildingQ.endsAt - st.elapsedSec));
     const pct = Math.max(5, Math.min(100, ((st.elapsedSec - buildingQ.startedAt) / Math.max(0.5, buildingQ.endsAt - buildingQ.startedAt)) * 100));
     upgradeActionHtml = `
-      <div style="display:flex;flex-direction:column;gap:6px;">
-        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;">
           <span>正在施工：升至 Lv.${buildingQ.targetLevel}</span>
-          <span style="color:var(--crimson);">剩餘 ${left} 秒</span>
+          <span style="color:var(--burgundy);">剩餘 ${left} 秒</span>
         </div>
         <div class="meter-bar"><div class="meter-fill meter-gold" style="width:${pct}%"></div></div>
       </div>
@@ -130,11 +133,10 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
       <button id="hall-btn-upgrade" class="action-btn action-btn-gold" style="width:100%;" ${canAfford ? '' : 'disabled'}>
         ${slot.level === 0 ? '動工興建' : `升級至 Lv.${nextLv}`} ・ ${cost} 金（${dur}s）
       </button>
-      ${reason ? `<div style="font-size:12px;color:var(--crimson);text-align:center;font-weight:700;">${reason}</div>` : ''}
+      ${reason ? `<div style="font-size:12.5px;color:var(--burgundy);text-align:center;font-weight:600;">${reason}</div>` : ''}
     `;
   }
 
-  // Build Bespoke Main Hall Panel per Building Type
   let mainPanelHtml = '';
 
   if (slot.type === 'keep') {
@@ -158,8 +160,8 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
         </div>
         <div class="kpi-card">
           <span>淨糧食盈虧</span>
-          <strong style="color:${rates.netFood >= 0 ? 'var(--emerald)' : 'var(--crimson)'}">${rates.netFood >= 0 ? '+' : ''}${Math.round(rates.netFood * 60)}/分</strong>
-          <small style="color:var(--ink-muted)">產 ${rates.foodProd.toFixed(1)} / 耗 ${rates.upkeep.toFixed(1)}</small>
+          <strong style="color:${rates.netFood >= 0 ? 'var(--sage)' : 'var(--burgundy)'}">${rates.netFood >= 0 ? '+' : ''}${Math.round(rates.netFood * 60)}/分</strong>
+          <small style="color:var(--ink-secondary)">產 ${rates.foodProd.toFixed(1)} / 耗 ${rates.upkeep.toFixed(1)}</small>
         </div>
         <div class="kpi-card">
           <span>出征佇列</span>
@@ -168,13 +170,13 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
         </div>
         <div class="kpi-card">
           <span>軍隊士氣</span>
-          <strong style="color:${rates.famineStage === 0 ? 'var(--emerald)' : 'var(--crimson)'}">${Math.round(rates.moraleMult * 100)}%</strong>
-          <small style="color:var(--ink-muted)">${shieldLeft > 0 ? `和平護盾 ${shieldLeft}s` : '已進入自由征戰期'}</small>
+          <strong style="color:${rates.famineStage === 0 ? 'var(--sage)' : 'var(--burgundy)'}">${Math.round(rates.moraleMult * 100)}%</strong>
+          <small style="color:var(--ink-secondary)">${shieldLeft > 0 ? `和平護盾 ${shieldLeft}s` : '已進入自由征戰期'}</small>
         </div>
       </div>
 
       <div>
-        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:5px;">
+        <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;margin-bottom:7px;">
           <span>主城核心耐久（歸零即王國淪陷）</span>
           <span>${me.castleHp} / ${me.castleMaxHp} (${hpPct}%)</span>
         </div>
@@ -189,8 +191,8 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
         ${TROOP_IDS.map((tid) => {
           const tr = TROOPS[tid];
           return `
-            <div class="kpi-card" style="display:flex;align-items:center;gap:9px;">
-              <img src="${tr.icon}" alt="" style="width:42px;height:42px;" />
+            <div class="kpi-card" style="display:flex;align-items:center;gap:11px;">
+              <img src="${tr.icon}?v=${APP_VERSION}" alt="" class="portrait-frame" style="width:48px;height:48px;" />
               <div>
                 <span>${tr.short}</span>
                 <strong>${me.troops[tid] || 0}</strong>
@@ -201,25 +203,25 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
       </div>
 
       <div class="world-action-grid" style="margin-top:4px;">
-        <button id="hall-go-world" class="world-act-btn act-attack"><img src="assets/icons/map.svg" alt="" />前往 32×32 世界地圖</button>
-        <button id="hall-go-dip" class="world-act-btn act-pm"><img src="assets/icons/mail.svg" alt="" />開啟外交與同盟 (${me.allies.length})</button>
+        <button id="hall-go-world" class="world-act-btn act-attack"><img src="assets/icons/map.webp?v=${APP_VERSION}" alt="" />前往 32×32 世界地圖</button>
+        <button id="hall-go-dip" class="world-act-btn act-pm"><img src="assets/icons/mail.webp?v=${APP_VERSION}" alt="" />開啟外交與同盟 (${me.allies.length})</button>
       </div>
     `;
   } else if (slot.type === 'barracks') {
     const tierLabel = b.tierLabel[rates.barracksLv] || '未建';
     const queueHtml =
       me.trainQueue.length === 0
-        ? `<div class="stat-mini" style="text-align:center;color:var(--ink-muted);">校場目前空閒，請於下方選擇兵種進行徵召。</div>`
+        ? `<div class="stat-mini" style="text-align:center;color:var(--ink-secondary);">校場目前空閒，請於上方選擇兵種進行徵召。</div>`
         : me.trainQueue
             .map((tq, idx) => {
               const tr = TROOPS[tq.troopId];
               const pct = idx === 0 ? Math.min(100, Math.round(((tq.count - tq.remaining + tq.progressSec / tq.secPerUnit) / tq.count) * 100)) : 0;
               return `
                 <div class="troop-row">
-                  <img src="${tr.icon}" alt="" />
+                  <img src="${tr.icon}?v=${APP_VERSION}" alt="" class="portrait-frame" />
                   <div class="troop-meta">
                     <strong>${idx === 0 ? '正在訓練' : `佇列 #${idx + 1}`}：${tr.name}（剩餘 ${tq.remaining} / ${tq.count}）</strong>
-                    <div class="meter-bar" style="height:8px;margin-top:5px;"><div class="meter-fill meter-gold" style="width:${pct}%"></div></div>
+                    <div class="meter-bar" style="height:7px;margin-top:6px;"><div class="meter-fill meter-gold" style="width:${pct}%"></div></div>
                   </div>
                 </div>
               `;
@@ -246,7 +248,7 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
           return `
             <div class="troop-hall-card">
               <div class="troop-hall-top">
-                <img src="${tr.icon}" alt="${tr.name}" />
+                <img src="${tr.icon}?v=${APP_VERSION}" alt="${tr.name}" class="portrait-frame" />
                 <div>
                   <div class="troop-hall-name">${tr.name}</div>
                   <div class="troop-hall-role">${tr.roleDesc}</div>
@@ -261,18 +263,18 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
               </div>
               ${
                 locked
-                  ? `<div style="padding:8px;text-align:center;background:rgba(148,38,30,0.1);border-radius:6px;color:var(--crimson);font-size:12px;font-weight:700;">需將兵營升級至 Lv.2 解鎖攻城衝車</div>`
+                  ? `<div style="padding:9px;text-align:center;background:rgba(142,50,42,0.08);border-radius:8px;color:var(--burgundy);font-size:12.5px;font-weight:600;">需將兵營升級至 Lv.2 解鎖攻城衝車</div>`
                   : `
                   <div class="troop-btns" style="flex-wrap:nowrap;">
                     ${[1, 5, 10, 25]
                       .map(
                         (cnt) =>
-                          `<button class="mini-train-btn" style="flex:1;white-space:nowrap;padding:6px 4px;" title="花費 ${tr.costGold * cnt} 金幣" data-hall-train="${tid}" data-cnt="${cnt}" ${
+                          `<button class="mini-train-btn" style="flex:1;white-space:nowrap;padding:7px 4px;" title="花費 ${tr.costGold * cnt} 金幣" data-hall-train="${tid}" data-cnt="${cnt}" ${
                             me.gold < tr.costGold * cnt || me.trainQueue.length >= 4 ? 'disabled' : ''
                           }>+${cnt}</button>`
                       )
                       .join('')}
-                    <button class="mini-train-btn" style="flex:1.25;white-space:nowrap;padding:6px 4px;background:var(--crimson);" title="徵召最大可負擔數量 (${maxBuy})" data-hall-train="${tid}" data-cnt="${Math.max(1, maxBuy)}" ${
+                    <button class="mini-train-btn" style="flex:1.25;white-space:nowrap;padding:7px 4px;background:var(--burgundy);" title="徵召最大可負擔數量 (${maxBuy})" data-hall-train="${tid}" data-cnt="${Math.max(1, maxBuy)}" ${
                       maxBuy < 1 || me.trainQueue.length >= 4 ? 'disabled' : ''
                     }>最大(${maxBuy})</button>
                   </div>
@@ -297,10 +299,10 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
       const left = Math.max(1, Math.ceil(activeRq.endsAt - st.elapsedSec));
       const pct = Math.max(5, Math.min(100, ((st.elapsedSec - activeRq.startedAt) / Math.max(0.5, activeRq.endsAt - activeRq.startedAt)) * 100));
       rqBanner = `
-        <div class="upgrade-compare-box" style="border-color:var(--bronze);">
+        <div class="upgrade-compare-box">
           <div class="upg-row">
             <strong>正在星象塔研發：${TECHS[activeRq.techId].name} Lv.${activeRq.targetLevel}</strong>
-            <strong style="color:var(--crimson);">剩餘 ${left} 秒</strong>
+            <strong style="color:var(--burgundy);">剩餘 ${left} 秒</strong>
           </div>
           <div class="meter-bar"><div class="meter-fill meter-gold" style="width:${pct}%"></div></div>
         </div>
@@ -337,19 +339,19 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
                     return `
                       <div class="tech-card">
                         <div style="display:flex;justify-content:space-between;align-items:center;">
-                          <strong style="font-family:var(--font-serif);font-size:15px;">${t.name}</strong>
-                          <span class="badge-gold">Lv.${lv}/${t.maxLevel}</span>
+                          <strong style="font-family:var(--font-serif);font-size:15.5px;">${t.name}</strong>
+                          <span style="font-size:12px;font-weight:700;color:#855e22;">Lv.${lv}/${t.maxLevel}</span>
                         </div>
                         <div class="tech-pips">
                           ${Array.from({ length: t.maxLevel }, (_, i) => `<div class="tech-pip ${i < lv ? 'filled' : ''}"></div>`).join('')}
                         </div>
-                        <p style="margin:0;font-size:12px;color:var(--ink-muted);line-height:1.45;">${t.desc}</p>
+                        <p style="margin:0;font-size:12.5px;color:var(--ink-secondary);line-height:1.5;">${t.desc}</p>
                         ${
                           isCur
-                            ? `<button class="action-btn action-btn-muted" style="width:100%;padding:7px;font-size:13px;" disabled>正在研發中...</button>`
+                            ? `<button class="action-btn action-btn-muted" style="width:100%;padding:8px;font-size:13px;" disabled>正在研發中...</button>`
                             : max
-                            ? `<div style="text-align:center;font-size:12px;font-weight:800;color:var(--emerald);padding:5px;">已研習至滿級</div>`
-                            : `<button class="action-btn action-btn-gold" style="width:100%;padding:7px;font-size:13px;" data-hall-tech="${tid}" ${
+                            ? `<div style="text-align:center;font-size:12.5px;font-weight:700;color:var(--sage);padding:6px;">已研習至滿級</div>`
+                            : `<button class="action-btn action-btn-gold" style="width:100%;padding:8px;font-size:13px;" data-hall-tech="${tid}" ${
                                 canDo ? '' : 'disabled'
                               }>${rates.academyLv < reqA ? `需學院 Lv.${reqA}` : `研發 Lv.${lv + 1} ・ ${costT} 金`}</button>`
                         }
@@ -436,7 +438,7 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
         <div class="meter-bar"><div class="meter-fill ${fillPct < 15 ? 'meter-crimson' : 'meter-emerald'}" style="width:${fillPct}%"></div></div>
         <div class="upg-row" style="margin-top:6px;">
           <span>軍糧消耗佔總產糧比例</span>
-          <strong style="color:${ratioPct > 100 ? 'var(--crimson)' : 'var(--emerald)'}">${ratioPct}%（淨值 ${rates.netFood >= 0 ? '+' : ''}${rates.netFood.toFixed(1)}/s）</strong>
+          <strong style="color:${ratioPct > 100 ? 'var(--burgundy)' : 'var(--sage)'}">${ratioPct}%（淨值 ${rates.netFood >= 0 ? '+' : ''}${rates.netFood.toFixed(1)}/s）</strong>
         </div>
       </div>
 
@@ -445,17 +447,17 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
         <span class="hall-section-sub">精耕糧儲科技 Lv.${me.techs.granary || 0}（減耗 ${(me.techs.granary || 0) * 10}%）</span>
       </div>
       <div class="tech-branch-grid">
-        <div class="tech-card" style="border-color:${rates.famineStage === 0 ? 'var(--emerald)' : ''}">
-          <strong style="color:var(--emerald)">糧草充盈（正常）</strong>
-          <p style="margin:0;font-size:12px;color:var(--ink-muted);">糧食大於 0 時全軍士氣 100%，發揮完整攻防戰力。</p>
+        <div class="tech-card" style="border-color:${rates.famineStage === 0 ? 'var(--sage)' : ''}">
+          <strong style="color:var(--sage)">糧草充盈（正常）</strong>
+          <p style="margin:0;font-size:12.5px;color:var(--ink-secondary);line-height:1.5;">糧食大於 0 時全軍士氣 100%，發揮完整攻防戰力。</p>
         </div>
-        <div class="tech-card" style="border-color:${rates.famineStage === 1 ? 'var(--bronze)' : ''}">
-          <strong style="color:var(--bronze-dark)">缺糧警戒（0–30秒）</strong>
-          <p style="margin:0;font-size:12px;color:var(--ink-muted);">糧食歸零後士氣動搖，全軍攻防下降 15%，請立即補糧。</p>
+        <div class="tech-card" style="border-color:${rates.famineStage === 1 ? 'var(--gold-muted)' : ''}">
+          <strong style="color:#855e22">缺糧警戒（0–30秒）</strong>
+          <p style="margin:0;font-size:12.5px;color:var(--ink-secondary);line-height:1.5;">糧食歸零後士氣動搖，全軍攻防下降 15%，請立即補糧。</p>
         </div>
-        <div class="tech-card" style="border-color:${rates.famineStage === 2 ? 'var(--crimson)' : ''}">
-          <strong style="color:var(--crimson)">嚴重饑荒（超過30秒）</strong>
-          <p style="margin:0;font-size:12px;color:var(--ink-muted);">全軍攻防暴跌 35%，且每 10 秒按 3% 緩慢餓死駐軍！</p>
+        <div class="tech-card" style="border-color:${rates.famineStage === 2 ? 'var(--burgundy)' : ''}">
+          <strong style="color:var(--burgundy)">嚴重饑荒（超過30秒）</strong>
+          <p style="margin:0;font-size:12.5px;color:var(--ink-secondary);line-height:1.5;">全軍攻防暴跌 35%，且每 10 秒按 3% 緩慢餓死駐軍！</p>
         </div>
       </div>
     `;
@@ -495,7 +497,7 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
       </div>
       ${
         me.garrisons.length === 0
-          ? `<div class="stat-mini" style="text-align:center;color:var(--ink-muted);">目前無盟友駐防軍團。</div>`
+          ? `<div class="stat-mini" style="text-align:center;color:var(--ink-secondary);">目前無盟友駐防軍團。</div>`
           : me.garrisons
               .map(
                 (g) =>
@@ -534,11 +536,11 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
           const tr = TROOPS[tid];
           const wCnt = me.wounded[tid] || 0;
           return `
-            <div class="kpi-card" style="display:flex;align-items:center;gap:9px;">
-              <img src="${tr.icon}" alt="" style="width:42px;height:42px;" />
+            <div class="kpi-card" style="display:flex;align-items:center;gap:11px;">
+              <img src="${tr.icon}?v=${APP_VERSION}" alt="" class="portrait-frame" style="width:48px;height:48px;" />
               <div>
                 <span>${tr.short}傷兵</span>
-                <strong style="color:${wCnt > 0 ? 'var(--crimson)' : 'var(--ink-dark)'}">${wCnt}</strong>
+                <strong style="color:${wCnt > 0 ? 'var(--burgundy)' : 'var(--ink-primary)'}">${wCnt}</strong>
               </div>
             </div>
           `;
@@ -561,7 +563,7 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
 
       ${
         incoming.length === 0
-          ? `<div class="stat-mini" style="text-align:center;color:var(--emerald);font-weight:700;padding:14px;">四境平安，目前未觀測到任何敵軍向我城進軍。</div>`
+          ? `<div class="stat-mini" style="text-align:center;color:var(--sage);font-weight:600;padding:16px;">四境平安，目前未觀測到任何敵軍向我城進軍。</div>`
           : incoming
               .map((m) => {
                 const eta = Math.max(1, Math.ceil(m.arriveAt - st.elapsedSec));
@@ -580,9 +582,9 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
         <span class="hall-section-sub">升級瞭望塔可同時反制敵方窺探</span>
       </div>
       <div class="tech-branch-grid">
-        <div class="tech-card"><strong>Lv.1 烽火示警</strong><p style="margin:0;font-size:12px;color:var(--ink-muted);">敵軍出兵與敵方斥候偵察時立刻敲響警鐘並顯示抵達倒數。</p></div>
-        <div class="tech-card"><strong>Lv.2 兵力估算</strong><p style="margin:0;font-size:12px;color:var(--ink-muted);">預估來犯敵軍的兵力總數，並在偵察敵城時回報概略各兵種。</p></div>
-        <div class="tech-card"><strong>Lv.3+ 全景諜報</strong><p style="margin:0;font-size:12px;color:var(--ink-muted);">看穿來襲敵軍精確兵種配比，斥候可取得對方完整資源與駐軍明細。</p></div>
+        <div class="tech-card"><strong>Lv.1 烽火示警</strong><p style="margin:0;font-size:12.5px;color:var(--ink-secondary);line-height:1.5;">敵軍出兵與敵方斥候偵察時立刻敲響警鐘並顯示抵達倒數。</p></div>
+        <div class="tech-card"><strong>Lv.2 兵力估算</strong><p style="margin:0;font-size:12.5px;color:var(--ink-secondary);line-height:1.5;">預估來犯敵軍的兵力總數，並在偵察敵城時回報概略各兵種。</p></div>
+        <div class="tech-card"><strong>Lv.3+ 全景諜報</strong><p style="margin:0;font-size:12.5px;color:var(--ink-secondary);line-height:1.5;">看穿來襲敵軍精確兵種配比，斥候可取得對方完整資源與駐軍明細。</p></div>
       </div>
 
       <div class="hall-section-head">
@@ -591,13 +593,13 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
       </div>
       ${
         scoutReps.length === 0
-          ? `<div class="stat-mini" style="text-align:center;color:var(--ink-muted);">尚無偵察卷宗，可至世界地圖點擊他國城池派遣斥候。</div>`
+          ? `<div class="stat-mini" style="text-align:center;color:var(--ink-secondary);">尚無偵察卷宗，可至世界地圖點擊他國城池派遣斥候。</div>`
           : scoutReps
               .map(
                 (r) => `
                 <div class="report-card ${esc(r.type)}">
                   <h4>[${fmtClock(r.ts)}] ${esc(r.title)}</h4>
-                  <p style="font-weight:700;color:var(--ink-dark);">${esc(r.summary)}</p>
+                  <p style="font-weight:600;color:var(--ink-primary);">${esc(r.summary)}</p>
                   ${(r.detail || []).map((d) => `<p>${esc(d)}</p>`).join('')}
                 </div>
               `
@@ -611,7 +613,7 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
   container.innerHTML = `
     <div class="hall-shell">
       <aside class="hall-sidebar-card parchment-surface">
-        <div class="hall-hero-stage">
+        <div class="hall-hero-stage" style="background-image:url('${hallBgUrl}')">
           <img src="${b.img}?v=${APP_VERSION}" alt="${b.name}" class="hall-hero-img" />
           <div>
             <div class="hall-lv-ribbon">${slot.level === 0 ? '待建空地' : `${b.name} Lv.${slot.level}`}</div>
@@ -630,7 +632,6 @@ export function renderFullScreenBuildingHall(st, slotId, handlers) {
     </div>
   `;
 
-  // Bind Hall Actions
   document.getElementById('hall-btn-upgrade')?.addEventListener('click', () => {
     handlers.dispatch({ type: 'build_upgrade', slotId });
   });

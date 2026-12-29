@@ -1,5 +1,5 @@
 // Kingdom Wars — Shared Game Configuration & Balance Constants
-export const APP_VERSION = '20261229-4';
+export const APP_VERSION = '20261229-5';
 
 export const MAP_DEFAULT_SIZE = 32;
 export const MAX_ROOM_PLAYERS = 100;
@@ -7,10 +7,10 @@ export const MAX_BUILDING_LEVEL = 5;
 export const MAX_CONCURRENT_BUILDS = 2;
 
 export const PLAYER_COLORS = [
-  '#b83227', '#27599c', '#2d7a4f', '#9e6b1e', '#6f3a8c',
-  '#a64d28', '#22727d', '#8c2d5c', '#5a7828', '#4a558c',
-  '#b55d3c', '#3b7d6f', '#7d4b31', '#6e6a26', '#943c3c',
-  '#2f6178', '#5c4b8a', '#8c5e2b', '#3e7340', '#7a354e',
+  '#a63a30', '#2f5d8f', '#2f7250', '#a67428', '#6f4287',
+  '#a35430', '#2b7078', '#8a375c', '#5e7830', '#4d598a',
+  '#b06040', '#3d786c', '#7d5036', '#706c2c', '#914141',
+  '#336075', '#5e4d85', '#8a6030', '#417044', '#783b52',
 ];
 
 export const AI_LORD_NAMES = [
@@ -29,6 +29,7 @@ export const BUILDINGS = {
     id: 'keep',
     name: '主堡',
     hallTitle: '皇家王座大殿',
+    hallBg: 'assets/bg/hall_throne.webp',
     desc: '王國核心，決定其他建築等級上限、出征佇列與基礎稅收。',
     img: 'assets/buildings/keep.webp',
     baseCost: 140,
@@ -43,6 +44,7 @@ export const BUILDINGS = {
     id: 'market',
     name: '市集',
     hallTitle: '皇家商會與糧市',
+    hallBg: 'assets/bg/hall_guild.webp',
     desc: '繁榮商貿持續產出金幣，並提供以金幣緊急購糧的糧市管道。',
     img: 'assets/buildings/market.webp',
     baseCost: 70,
@@ -55,6 +57,7 @@ export const BUILDINGS = {
     id: 'farm',
     name: '農田',
     hallTitle: '王國農政與糧倉署',
+    hallBg: 'assets/bg/hall_guild.webp',
     desc: '耕作小麥持續產出糧食並擴充糧倉上限，避免大軍缺糧饑荒。',
     img: 'assets/buildings/farm.webp',
     baseCost: 65,
@@ -68,6 +71,7 @@ export const BUILDINGS = {
     id: 'barracks',
     name: '兵營',
     hallTitle: '皇家校場與軍械庫',
+    hallBg: 'assets/bg/hall_armory.webp',
     desc: '訓練步兵、騎兵、弓兵與攻城衝車。3 級解鎖精銳兵階，5 級解鎖皇家近衛。',
     img: 'assets/buildings/barracks.webp',
     baseCost: 95,
@@ -82,6 +86,7 @@ export const BUILDINGS = {
     id: 'wall',
     name: '城牆與箭塔',
     hallTitle: '城防司令部與箭樓',
+    hallBg: 'assets/bg/hall_armory.webp',
     desc: '大幅強化守城防禦並向來犯敵軍施放箭雨；受損後可耗費金幣修繕。',
     img: 'assets/buildings/wall.webp',
     baseCost: 90,
@@ -96,6 +101,7 @@ export const BUILDINGS = {
     id: 'hospital',
     name: '醫療帳篷',
     hallTitle: '戰地皇家醫館',
+    hallBg: 'assets/bg/hall_guild.webp',
     desc: '將戰敗陣亡士兵轉為可低價救治的傷兵，迅速重組軍團再戰。',
     img: 'assets/buildings/hospital.webp',
     baseCost: 85,
@@ -109,6 +115,7 @@ export const BUILDINGS = {
     id: 'academy',
     name: '戰爭學院',
     hallTitle: '皇家戰爭學院與星象塔',
+    hallBg: 'assets/bg/hall_library.webp',
     desc: '研發內政、軍事與兵法科技，單局內塑造專屬戰略流派。',
     img: 'assets/buildings/academy.webp',
     baseCost: 110,
@@ -121,6 +128,7 @@ export const BUILDINGS = {
     id: 'watchtower',
     name: '瞭望塔',
     hallTitle: '北境烽火台與諜報閣',
+    hallBg: 'assets/bg/hall_throne.webp',
     desc: '提前預警敵軍來襲並看穿來襲規模，同時提升我方斥候偵察深度。',
     img: 'assets/buildings/watchtower.webp',
     baseCost: 80,
@@ -131,7 +139,6 @@ export const BUILDINGS = {
   },
 };
 
-// 12 courtyard slots aligned precisely onto the real hand-painted plots in castle_courtyard.webp!
 export const CASTLE_SLOTS = [
   { slotId: 0, type: 'keep', label: '中央主堡', x: 61.5, y: 20.5, startLevel: 1, builtInArt: true },
   { slotId: 1, type: 'wall', label: '南門城牆', x: 28.0, y: 77.5, startLevel: 1, builtInArt: true },
@@ -152,7 +159,7 @@ export const TROOPS = {
     id: 'infantry',
     name: '重盾步兵',
     short: '步兵',
-    icon: 'assets/icons/infantry.svg',
+    icon: 'assets/icons/infantry.webp',
     costGold: 12,
     trainSec: 1.8,
     upkeepFood: 0.16,
@@ -169,7 +176,7 @@ export const TROOPS = {
     id: 'cavalry',
     name: '重甲騎士',
     short: '騎兵',
-    icon: 'assets/icons/cavalry.svg',
+    icon: 'assets/icons/cavalry.webp',
     costGold: 18,
     trainSec: 2.3,
     upkeepFood: 0.24,
@@ -186,7 +193,7 @@ export const TROOPS = {
     id: 'archer',
     name: '長弓手',
     short: '弓兵',
-    icon: 'assets/icons/archer.svg',
+    icon: 'assets/icons/archer.webp',
     costGold: 14,
     trainSec: 2.0,
     upkeepFood: 0.14,
@@ -204,7 +211,7 @@ export const TROOPS = {
     id: 'siege',
     name: '攻城衝車',
     short: '衝車',
-    icon: 'assets/icons/siege.svg',
+    icon: 'assets/icons/siege.webp',
     costGold: 34,
     trainSec: 3.8,
     upkeepFood: 0.28,
